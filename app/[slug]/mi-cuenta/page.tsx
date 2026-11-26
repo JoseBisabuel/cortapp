@@ -80,12 +80,12 @@ export default async function MiCuentaPage({ params }: PageProps<"/[slug]/mi-cue
         </section>
 
         <div className="flex flex-wrap gap-2">
-          <Link href={`/${org.slug}#agendar`} className="pub-btn pub-btn-primary">
+          <Link href={`/${org.slug}/agendar`} className="pub-btn pub-btn-primary">
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
             Reservar una cita
           </Link>
           {storeOn && (
-            <Link href={`/${org.slug}/tienda`} className="pub-btn">
+            <Link href={`/${org.slug}`} className="pub-btn">
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               Tienda
             </Link>

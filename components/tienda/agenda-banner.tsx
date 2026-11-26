@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CalendarCheck, Scissors } from "lucide-react";
 
-/** Banner grande y visible para agendar, presente en la portada y la tienda. */
-export function AgendaBanner({ slug, onPage = false }: { slug: string; onPage?: boolean }) {
+/** Banner grande y visible para ir a la pantalla de agendar (en la tienda y en cada producto). */
+export function AgendaBanner({ slug }: { slug: string }) {
   return (
     <section
       aria-labelledby="agenda-banner-title"
@@ -20,7 +20,7 @@ export function AgendaBanner({ slug, onPage = false }: { slug: string; onPage?: 
           </h2>
           <p className="pub-muted mt-1 text-sm">Elige servicio, barbero y hora en menos de un minuto.</p>
         </div>
-        <Link href={onPage ? "#agendar" : `/${slug}#agendar`} className="pub-btn pub-btn-primary px-6 text-base">
+        <Link href={`/${slug}/agendar`} className="pub-btn pub-btn-primary px-6 text-base">
           <CalendarCheck className="h-5 w-5" aria-hidden="true" />
           Reservar ahora
         </Link>

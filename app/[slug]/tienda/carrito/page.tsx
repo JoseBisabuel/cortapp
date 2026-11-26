@@ -19,7 +19,7 @@ export default async function CarritoPage({ params }: PageProps<"/[slug]/tienda/
 
   return (
     <PublicShell themeColor={org.theme_color}>
-      <StoreHeader slug={org.slug} name={org.name} logoUrl={org.logo_url} backHref={`/${org.slug}/tienda`} backLabel="Seguir comprando" />
+      <StoreHeader slug={org.slug} name={org.name} logoUrl={org.logo_url} backHref={`/${org.slug}`} backLabel="Seguir comprando" />
       <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
         <h1 className="font-display text-3xl font-bold">Tu carrito</h1>
         <CartView

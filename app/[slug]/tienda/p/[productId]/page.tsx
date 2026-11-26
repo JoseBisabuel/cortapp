@@ -47,7 +47,7 @@ export default async function ProductoPublicoPage({ params }: PageProps<"/[slug]
         slug={org.slug}
         name={org.name}
         logoUrl={org.logo_url}
-        backHref={category ? `/${org.slug}/tienda?categoria=${category.id}` : `/${org.slug}/tienda`}
+        backHref={category ? `/${org.slug}?categoria=${category.id}#tienda` : `/${org.slug}#tienda`}
         backLabel={category ? category.name : "Tienda"}
       />
       <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
@@ -55,7 +55,7 @@ export default async function ProductoPublicoPage({ params }: PageProps<"/[slug]
 
         <div className="flex flex-col gap-3">
           {category && (
-            <Link href={`/${org.slug}/tienda?categoria=${category.id}`} className="pub-accent self-start text-sm font-semibold uppercase tracking-wider">
+            <Link href={`/${org.slug}?categoria=${category.id}#tienda`} className="pub-accent self-start text-sm font-semibold uppercase tracking-wider">
               {category.name}
             </Link>
           )}

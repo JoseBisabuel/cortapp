@@ -26,7 +26,7 @@ async function requireStoreOwner() {
 function revalidateStore() {
   revalidatePath("/dashboard/tienda");
   revalidatePath("/[slug]", "page");
-  revalidatePath("/[slug]/tienda", "layout");
+  revalidatePath("/[slug]", "layout");
 }
 
 // ---------------------------------------------------------------- categorías

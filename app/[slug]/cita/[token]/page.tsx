@@ -123,7 +123,7 @@ export default async function AppointmentPage({ params }: PageProps<"/[slug]/cit
         )}
 
         {appt.status !== "agendada" && (
-          <Link href={`/${org.slug}#agendar`} className="pub-btn pub-btn-primary mt-5">
+          <Link href={`/${org.slug}/agendar`} className="pub-btn pub-btn-primary mt-5">
             Agendar una nueva cita
           </Link>
         )}

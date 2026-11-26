@@ -5,7 +5,7 @@
 **Cliente en Argentina.** Hora de Buenos Aires (UTC-3), celulares +54 9, pesos argentinos y Ley 25.326 de datos personales.
 **Decisiones del 26-nov:** cada barbería tiene UNA sola sede y un solo administrador (el dueño). El personal entra solo con usuario y contraseña, sin elegir barbería, como en Stockia y ComandNet. Tienda virtual como módulo que activa el super admin.
 
-Estado del código: compila (`npm run build`), pasa `npm run lint` y las 44 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 016 ejecutados. Desplegado en https://cortapp-phi.vercel.app Fases 1 a 5 subidas (commit d01eadf). Las Fases 6 y 7 están en la computadora, aún sin subir.
+Estado del código: compila (`npm run build`), pasa `npm run lint` y las 44 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 016 ejecutados. Desplegado en https://cortapp-phi.vercel.app Fases 1 a 5 subidas (commit d01eadf). Fases 1 a 7 subidas (commit eb8e6de). La separación tienda / agendar está en la computadora, sin subir.
 
 ---
 
@@ -68,7 +68,13 @@ Más adelante:
   - "Hacer pedido por WhatsApp": el pedido se guarda en la base y abre WhatsApp con el detalle y el total. Los precios y el stock los valida la base de datos, no el navegador.
 - Preparada para pago en línea (Mercado Pago): cada pedido ya guarda su estado de pago.
 
-### Fase 7: negocio (nuevo, sin subir todavía)
+### Pantallas públicas separadas (nuevo, sin subir todavía)
+- `/<enlace>` es la **tienda** (portada), con un banner grande «Agenda tu corte» y la barra de abajo para agendar.
+- `/<enlace>/agendar` es la **reserva**, con el banner «Visita nuestra tienda», el equipo, horarios y ubicación.
+- Si la barbería no tiene tienda, la portada es directamente la de agendar. La dirección vieja `/<enlace>/tienda` lleva a la portada.
+- Manual del dueño con capturas: https://claude.ai/artifact/Rd4RXjvE3kVYtcT1HoWEKz (privado; se comparte desde su menú Compartir).
+
+### Fase 7: negocio (subida)
 - **Solo el admin cobra y maneja la agenda.** El barbero ahora solo ve su agenda y le escribe al cliente por WhatsApp; ya no marca, cancela ni crea citas. El cliente sigue pudiendo cancelar o reprogramar desde su enlace, dentro del tiempo límite.
 - **Caja → Nueva venta** (módulo Inventario y ventas): servicios y productos en una misma venta, cliente (buscador o nombre de paso), quién atendió, descuento con motivo, canje del premio de fidelización, notas.
   - Formas de pago: efectivo, transferencia, tarjeta y Mercado Pago; se puede dividir en dos. Con efectivo calcula el vuelto.
@@ -82,7 +88,7 @@ Más adelante:
 - **Informes**: hoy, esta semana, este mes, mes anterior o fechas a elección. Ventas, gastos, comisiones y **ganancia**; cómo te pagaron; por barbero (servicios, vendido, comisión); servicios y productos más vendidos; gastos por categoría; día a día. **Descargar Excel** para el contador.
 - **Reservas hasta 7 días adelante** por defecto (se cambia en Agenda → Ajustes).
 
-### Fase 6: contenido (sin subir todavía)
+### Fase 6: contenido (subida)
 - **Mi página** en el panel, con pestañas:
   - **Avisos**: avisos y promociones con fecha desde y hasta, imagen opcional; los «Importantes» salen como banner arriba de la página (módulo Noticias).
   - **Galería**: fotos del local, trabajos y productos, con descripción y categoría (hasta 60). En la página, filtro por categoría y visor a pantalla completa (módulo Galería).

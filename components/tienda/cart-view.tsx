@@ -117,7 +117,7 @@ export function CartView({ slug, catalog, hasWhatsapp, turnstileSiteKey }: CartV
             Enviar pedido por WhatsApp
           </a>
         )}
-        <Link href={`/${slug}/tienda`} className="pub-btn w-full">
+        <Link href={`/${slug}`} className="pub-btn w-full">
           Seguir comprando
         </Link>
       </div>
@@ -137,7 +137,7 @@ export function CartView({ slug, catalog, hasWhatsapp, turnstileSiteKey }: CartV
       <div className="pub-card flex flex-col items-center gap-3 p-10 text-center">
         <ShoppingCart className="pub-muted h-10 w-10" aria-hidden="true" />
         <p className="pub-muted">Tu carrito está vacío.</p>
-        <Link href={`/${slug}/tienda`} className="pub-btn pub-btn-primary">
+        <Link href={`/${slug}`} className="pub-btn pub-btn-primary">
           Ver productos
         </Link>
       </div>
