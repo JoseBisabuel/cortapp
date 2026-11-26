@@ -5,6 +5,8 @@ import { requireProfile } from "@/lib/auth";
 import { getAgenda, todayLocal } from "@/lib/agenda-data";
 import { nowMs } from "@/lib/clock";
 import { formatTime } from "@/lib/dates";
+import { getClosedToday } from "@/lib/content-data";
+import { CloseToday } from "@/components/pagina/close-today";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PROVIDER_FILTER } from "@/lib/providers";
@@ -29,6 +31,8 @@ export default async function DashboardHomePage() {
   const canSeeAgenda = profile.role === "owner" || profile.role === "barbero";
   const today = canSeeAgenda ? await getAgenda({ from: todayLocal(), to: todayLocal() }) : [];
   const upcoming = today.filter((a) => a.status === "agendada" && new Date(a.ends_at).getTime() > nowMs()).slice(0, 5);
+
+  const closedReason = profile.role === "owner" && profile.organization_id ? await getClosedToday(profile.organization_id) : null;
 
   const steps = [
     { done: (services ?? 0) > 0, label: "Crea tus servicios con precio y duración", href: "/dashboard/servicios", ownerOnly: true },
@@ -67,6 +71,17 @@ export default async function DashboardHomePage() {
                 </li>
               ))}
             </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {profile.role === "owner" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>¿Hoy no abres?</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CloseToday closed={Boolean(closedReason)} />
           </CardContent>
         </Card>
       )}

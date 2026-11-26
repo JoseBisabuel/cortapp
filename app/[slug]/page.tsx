@@ -21,6 +21,9 @@ import {
   getSedeSchedule,
 } from "@/lib/public-data";
 import { getClientSession } from "@/lib/client-session";
+import { getActiveAnnouncements, getClosedToday, getGallery } from "@/lib/content-data";
+import { isPublicModuleEnabled } from "@/lib/public-modules";
+import { Gallery } from "@/components/publico/gallery";
 import { getPublicCatalog, isStoreEnabled, pickFeatured } from "@/lib/store-data";
 import { formatMobile } from "@/lib/phone";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -35,11 +38,10 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   if (!org || !org.is_active) return { title: "Barbería no disponible" };
 
   const description = org.tagline ?? `Agenda tu cita en ${org.name}. Servicios, horarios y ubicación.`;
-  const image = org.cover_url ?? org.logo_url;
   return {
     title: org.name,
     description,
-    openGraph: { title: org.name, description, type: "website", locale: "es_AR", images: image ? [image] : undefined },
+    openGraph: { title: org.name, description, type: "website", locale: "es_AR" },
   };
 }
 
@@ -82,14 +84,23 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
     );
   }
 
-  const [services, barberos, schedule, settings, storeOn, client] = await Promise.all([
+  const [services, barberos, schedule, settings, storeOn, client, newsOn, galleryOn, closedReason] = await Promise.all([
     getPublicServices(org.id, sede.id),
     getPublicBarberos(org.id, sede.id),
     getSedeSchedule(sede.id),
     getAgendaSettings(org.id),
     isStoreEnabled(org.id),
     getClientSession(org.id),
+    isPublicModuleEnabled(org.id, "noticias"),
+    isPublicModuleEnabled(org.id, "galeria"),
+    getClosedToday(org.id),
   ]);
+  const [announcements, gallery] = await Promise.all([
+    newsOn ? getActiveAnnouncements(org.id) : Promise.resolve([]),
+    galleryOn ? getGallery(org.id) : Promise.resolve([]),
+  ]);
+  const important = announcements.filter((a) => a.kind === "importante");
+  const news = announcements.filter((a) => a.kind !== "importante");
   // Tienda: si está contratada y tiene productos, la portada muestra los destacados.
   const catalog = storeOn ? await getPublicCatalog(org.id) : null;
   const featured = catalog ? pickFeatured(catalog.products) : [];
@@ -152,6 +163,21 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
         </header>
 
         <div className="mx-auto flex max-w-2xl flex-col gap-6 px-5 pb-12">
+          {/* Cerrado hoy y avisos importantes */}
+          {closedReason && (
+            <div role="status" className="rounded-[18px] border border-red-400/60 bg-red-500/15 p-4 text-center">
+              <p className="font-display text-xl font-bold">Hoy estamos cerrados</p>
+              {closedReason.includes(":") && <p className="pub-muted mt-1 text-sm">{closedReason.split(":").slice(1).join(":").trim()}</p>}
+              <p className="pub-muted mt-1 text-sm">Puedes reservar para otro día.</p>
+            </div>
+          )}
+          {important.map((a) => (
+            <div key={a.id} role="status" className="rounded-[18px] border border-[var(--accent)] p-4" style={{ background: "color-mix(in srgb, var(--accent) 18%, var(--pub-card))" }}>
+              <p className="font-display text-lg font-bold">{a.title}</p>
+              {a.body && <p className="mt-1 whitespace-pre-line text-sm">{a.body}</p>}
+            </div>
+          ))}
+
           {/* Botones rápidos */}
           <nav aria-label="Acciones rápidas" className="animate-rise flex flex-wrap justify-center gap-2" style={{ animationDelay: "80ms" }}>
             <a href="#agendar" className="pub-btn pub-btn-primary">
@@ -238,6 +264,35 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
             maxDaysAhead={settings.max_days_ahead}
             turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || null}
           />
+
+          {/* Avisos y promociones */}
+          {news.length > 0 && (
+            <section aria-labelledby="avisos-title" className="flex flex-col gap-3">
+              <h2 id="avisos-title" className="font-display text-2xl font-bold">Novedades</h2>
+              <ul className="flex flex-col gap-3">
+                {news.map((a) => (
+                  <li key={a.id} className="pub-card flex gap-4 overflow-hidden p-4">
+                    {a.image_url && (
+                      <Image src={a.image_url} alt="" width={96} height={96} className="h-24 w-24 shrink-0 rounded-xl object-cover" />
+                    )}
+                    <div className="min-w-0">
+                      {a.kind === "promo" && <p className="pub-accent text-xs font-semibold uppercase tracking-wider">Promoción</p>}
+                      <p className="font-semibold">{a.title}</p>
+                      {a.body && <p className="pub-muted mt-1 whitespace-pre-line text-sm">{a.body}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Galería */}
+          {gallery.length > 0 && (
+            <section aria-labelledby="galeria-title" className="pub-card p-5 sm:p-6">
+              <h2 id="galeria-title" className="font-display mb-4 text-2xl font-bold">Galería</h2>
+              <Gallery photos={gallery.map((p) => ({ id: p.id, url: p.url, caption: p.caption, category: p.category }))} />
+            </section>
+          )}
 
           {/* Barberos */}
           {barberos.length > 0 && (

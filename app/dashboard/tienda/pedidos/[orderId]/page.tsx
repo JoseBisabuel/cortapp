@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MessageCircle, Printer } from "lucide-react";
+import { ArrowLeft, Banknote, MessageCircle, Printer } from "lucide-react";
+import { isPublicModuleEnabled } from "@/lib/public-modules";
 
 import { formatDateTime, formatMoney } from "@/lib/dates";
 import { ORDER_STATUS_LABEL } from "@/lib/order-status";
@@ -24,6 +25,10 @@ export default async function PedidoPage({ params }: PageProps<"/dashboard/tiend
     supabase.from("order_items").select("id, product_name, unit_price, quantity").eq("order_id", orderId),
   ]);
   if (!order) notFound();
+  const salesOn = await isPublicModuleEnabled(profile.organization_id, "inventario_ventas");
+  const { data: sale } = salesOn
+    ? await supabase.from("sales").select("id, number").eq("order_id", order.id).eq("status", "pagada").maybeSingle()
+    : { data: null };
 
   const message = `Hola ${order.customer_name}, te escribimos por tu pedido N.º ${order.number}.`;
 
@@ -42,7 +47,23 @@ export default async function PedidoPage({ params }: PageProps<"/dashboard/tiend
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button asChild>
+          {salesOn && order.status !== "cancelado" &&
+            (sale ? (
+              <Button asChild variant="outline">
+                <Link href={`/dashboard/caja/${sale.id}`}>
+                  <Banknote aria-hidden="true" />
+                  Cobrado (venta N.º {sale.number})
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link href={`/dashboard/caja/nueva?pedido=${order.id}`}>
+                  <Banknote aria-hidden="true" />
+                  Cobrar pedido
+                </Link>
+              </Button>
+            ))}
+          <Button asChild variant="outline">
             <Link href={`/dashboard/tienda/pedidos/${order.id}/comprobante`}>
               <Printer aria-hidden="true" />
               Imprimir comprobante

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { logActivity } from "@/lib/activity";
-import { requireProfile } from "@/lib/auth";
+import { requireOwner } from "@/lib/permissions";
 import { formatLongDate, formatTime, localToISO } from "@/lib/dates";
 import { friendlyDbError } from "@/lib/db-errors";
 import { MOBILE_ERROR, normalizeMobile } from "@/lib/phone";
@@ -14,8 +14,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/actions/types";
 
 /**
- * Agenda del panel. El dueño gestiona todas las citas de su barbería; el
- * barbero, solo las suyas. Las escrituras van con la service role DESPUÉS de
+ * Agenda del panel. Solo el dueño (admin) cambia estados, cancela y crea
+ * citas; el barbero solo ve su agenda. Las escrituras van con la service role DESPUÉS de
  * comprobar el permiso aquí (la tabla no tiene políticas de escritura).
  */
 
@@ -28,16 +28,9 @@ const STATUS_LOG: Record<(typeof STAFF_STATUSES)[number], string> = {
   cancelada_barberia: "Canceló una cita",
 };
 
-async function requireAgendaUser() {
-  const profile = await requireProfile();
-  if ((profile.role !== "owner" && profile.role !== "barbero") || !profile.organization_id) {
-    redirect("/dashboard");
-  }
-  return profile as typeof profile & { organization_id: string };
-}
 
 export async function setAppointmentStatus(appointmentId: string, status: string): Promise<ActionResult> {
-  const profile = await requireAgendaUser();
+  const profile = await requireOwner();
   const parsed = z.enum(STAFF_STATUSES).safeParse(status);
   if (!parsed.success || !z.string().uuid().safeParse(appointmentId).success) return { error: "Datos inválidos" };
 
@@ -49,7 +42,6 @@ export async function setAppointmentStatus(appointmentId: string, status: string
     .eq("organization_id", profile.organization_id)
     .maybeSingle();
   if (!appt) return { error: "Cita no encontrada" };
-  if (profile.role === "barbero" && appt.barbero_id !== profile.id) return { error: "Solo puedes cambiar tus propias citas" };
   if (appt.status === parsed.data) return { ok: true };
 
   const { error } = await admin
@@ -119,10 +111,10 @@ const manualSchema = z.object({
  * salta horario y anticipación, pero NUNCA el anti-choque.
  */
 export async function createManualAppointment(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
-  const profile = await requireAgendaUser();
+  const profile = await requireOwner();
 
   const parsed = manualSchema.safeParse({
-    barberoId: profile.role === "barbero" ? profile.id : formData.get("barberoId") ?? "",
+    barberoId: formData.get("barberoId") ?? "",
     serviceId: formData.get("serviceId") ?? "",
     date: formData.get("date") ?? "",
     time: formData.get("time") ?? "",

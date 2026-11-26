@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { getClientSession } from "@/lib/client-session";
+import { currentLegalVersions } from "@/lib/legal";
 import { MOBILE_ERROR, normalizeMobile } from "@/lib/phone";
 import { getPublicOrganization } from "@/lib/public-data";
 import { notifyStaff } from "@/lib/push";
@@ -162,7 +163,15 @@ export async function registerClient(input: unknown): Promise<RegisterResult> {
   }
 
   const now = new Date().toISOString();
-  const clientValues = { profile_id: created.user.id, rules_accepted_at: now, data_accepted_at: now, custom_password: false };
+  const versions = await currentLegalVersions(org.id);
+  const clientValues = {
+    profile_id: created.user.id,
+    rules_accepted_at: now,
+    data_accepted_at: now,
+    rules_version: versions.rules,
+    privacy_version: versions.privacy,
+    custom_password: false,
+  };
   const { error: clientError } = existingClient
     ? await admin.from("clients").update(clientValues).eq("id", existingClient.id)
     : await admin.from("clients").insert({ organization_id: org.id, phone: data.phone, full_name: data.fullName, ...clientValues });

@@ -8,6 +8,7 @@ import { loadAvailabilityParams } from "@/lib/availability-data";
 import { formatLongDate, formatTime, LOCAL_UTC_OFFSET } from "@/lib/dates";
 import { friendlyDbError } from "@/lib/db-errors";
 import { googleCalendarUrl } from "@/lib/ics";
+import { currentLegalVersions } from "@/lib/legal";
 import { getPublicOrganization } from "@/lib/public-data";
 import { notifyStaff } from "@/lib/push";
 import { hitRateLimit } from "@/lib/rate-limit";
@@ -180,6 +181,13 @@ export async function createBooking(input: unknown): Promise<BookingResult> {
       error: friendlyDbError(lastError, "createBooking", "No se pudo agendar. Intenta de nuevo."),
     };
   }
+
+  // Qué versión de las reglas y de la política aceptó al reservar.
+  const versions = await currentLegalVersions(org.id);
+  await admin
+    .from("appointments")
+    .update({ rules_version: versions.rules, privacy_version: versions.privacy })
+    .eq("id", booked.out_id);
 
   const { data: appt } = await admin
     .from("appointments")

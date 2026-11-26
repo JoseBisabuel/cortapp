@@ -23,7 +23,7 @@ export default async function AgendaConfigPage() {
     slot_step_min: 30,
     buffer_min: 0,
     min_notice_min: 60,
-    max_days_ahead: 30,
+    max_days_ahead: 7,
     max_active_per_phone: 2,
     cancel_limit_min: 120,
     tolerance_min: 10,

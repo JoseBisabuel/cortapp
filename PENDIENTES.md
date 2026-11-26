@@ -5,7 +5,7 @@
 **Cliente en Argentina.** Hora de Buenos Aires (UTC-3), celulares +54 9, pesos argentinos y Ley 25.326 de datos personales.
 **Decisiones del 26-nov:** cada barbería tiene UNA sola sede y un solo administrador (el dueño). El personal entra solo con usuario y contraseña, sin elegir barbería, como en Stockia y ComandNet. Tienda virtual como módulo que activa el super admin.
 
-Estado del código: compila (`npm run build`), pasa `npm run lint` y las 34 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 015 ejecutados. Desplegado en https://cortapp-phi.vercel.app (los cambios de las Fases 4 y 5 están en la computadora, aún sin subir).
+Estado del código: compila (`npm run build`), pasa `npm run lint` y las 44 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 016 ejecutados. Desplegado en https://cortapp-phi.vercel.app Fases 1 a 5 subidas (commit d01eadf). Las Fases 6 y 7 están en la computadora, aún sin subir.
 
 ---
 
@@ -13,7 +13,10 @@ Estado del código: compila (`npm run build`), pasa `npm run lint` y las 34 prue
 
 - [x] Proyecto en Supabase, `.env.local`, SQL 001 a 014, super admin creado (`novastudio`), primera versión en Vercel.
 - [x] `sql/015_agenda_panel.sql` ejecutado.
-- [ ] **Ejecutar `sql/016_clientes_fidelizacion.sql`** ANTES de subir los cambios: cuentas de clientes, sellos, «el dueño también atiende» y la corrección de la sede desactivada. Si da error, copia el mensaje completo y envíamelo.
+- [x] `sql/016_clientes_fidelizacion.sql` ejecutado.
+- [ ] **Ejecutar `sql/017_contenido.sql`** y luego **`sql/018_negocio.sql`** ANTES de subir las Fases 6 y 7.
+- [ ] Activar en `/superadmin` los módulos **Inventario y ventas** (Caja) y **Gastos e informes** si los vas a usar.
+- [ ] Activar en `/superadmin` los módulos **Noticias y avisos** y **Galería** para la barbería (si los quieres usar).
 - [ ] **Agregar en Vercel las llaves de los avisos** (*Settings → Environment Variables*), copiándolas de tu `.env.local`: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. Después, **Redeploy**.
 - [ ] **Configurar CortApp en la pantalla de inicio del celular** (dueño y barberos) y **activar los avisos**: pasos en `docs/manual-pwa.md`. Resumen:
   - Android (Chrome): abrir `https://cortapp-phi.vercel.app/login` → menú ⋮ → **Instalar app**.
@@ -65,7 +68,32 @@ Más adelante:
   - "Hacer pedido por WhatsApp": el pedido se guarda en la base y abre WhatsApp con el detalle y el total. Los precios y el stock los valida la base de datos, no el navegador.
 - Preparada para pago en línea (Mercado Pago): cada pedido ya guarda su estado de pago.
 
-### Fase 5: clientes y fidelización (nuevo, sin subir todavía)
+### Fase 7: negocio (nuevo, sin subir todavía)
+- **Solo el admin cobra y maneja la agenda.** El barbero ahora solo ve su agenda y le escribe al cliente por WhatsApp; ya no marca, cancela ni crea citas. El cliente sigue pudiendo cancelar o reprogramar desde su enlace, dentro del tiempo límite.
+- **Caja → Nueva venta** (módulo Inventario y ventas): servicios y productos en una misma venta, cliente (buscador o nombre de paso), quién atendió, descuento con motivo, canje del premio de fidelización, notas.
+  - Formas de pago: efectivo, transferencia, tarjeta y Mercado Pago; se puede dividir en dos. Con efectivo calcula el vuelto.
+  - Los productos descuentan stock. Todo se valida en la base: precios reales, stock y que los pagos sumen el total.
+  - **Cobrar una cita** desde la Agenda (botón «Cobrar»): llega con cliente, barbero y servicio; la cita queda atendida y suma su sello.
+  - **Cobrar un pedido** de la tienda: queda entregado y pagado (no vuelve a descontar stock).
+  - Comprobante de venta para térmica 58/80 mm, con descuento y formas de pago. **Anular** una venta devuelve el stock.
+- **Comisiones** por barbero (ficha del barbero): para servicios y para productos, en **porcentaje o valor fijo**. Se calcula al cobrar y queda guardada en cada venta.
+- **Caja → Cierre de caja**: lo vendido por forma de pago, efectivo al abrir, gastos en efectivo y cuánto debería haber; anotas lo que contaste y muestra si sobra o falta. Historial de cierres.
+- **Caja → Gastos** (módulo Gastos e informes): fecha, categoría, detalle, monto, forma de pago y foto del recibo.
+- **Informes**: hoy, esta semana, este mes, mes anterior o fechas a elección. Ventas, gastos, comisiones y **ganancia**; cómo te pagaron; por barbero (servicios, vendido, comisión); servicios y productos más vendidos; gastos por categoría; día a día. **Descargar Excel** para el contador.
+- **Reservas hasta 7 días adelante** por defecto (se cambia en Agenda → Ajustes).
+
+### Fase 6: contenido (sin subir todavía)
+- **Mi página** en el panel, con pestañas:
+  - **Avisos**: avisos y promociones con fecha desde y hasta, imagen opcional; los «Importantes» salen como banner arriba de la página (módulo Noticias).
+  - **Galería**: fotos del local, trabajos y productos, con descripción y categoría (hasta 60). En la página, filtro por categoría y visor a pantalla completa (módulo Galería).
+  - **Reglas y datos**: las reglas y la política de datos se editan; cada guardado es una versión nueva con historial y se puede volver a la plantilla. Se guarda qué versión aceptó cada cliente al registrarse y en cada reserva.
+  - **Compartir y QR**: enlace para copiar o mandar por WhatsApp, código QR para descargar, **cartel A4 para imprimir** con el QR y la vista previa del enlace.
+- **Cerrar hoy** (en Inicio y en Mi página): con un toque nadie puede reservar hoy, la página muestra «Hoy estamos cerrados» con el motivo, y avisa cuántas citas había para escribirles. «Abrir de nuevo» lo deshace.
+- **Vista previa al compartir** el enlace por WhatsApp o redes: imagen con el nombre, el eslogan y el color de la barbería.
+- **Las páginas públicas se actualizan solas**: al volver a la pestaña y cada minuto, sin recargar ni borrar lo que el cliente ya eligió (y no mientras está escribiendo).
+- Corrección: los plazos de la política de datos ahora son los de la Ley 25.326 (10 días corridos para acceso, 5 hábiles para rectificar o borrar).
+
+### Fase 5: clientes y fidelización
 - **Registro de clientes** en `/<enlace>/registro`: nombre, usuario y celular. El usuario es único dentro de la barbería y no puede repetir el de nadie del personal; si está tomado, sugiere otros (con números o palabras) para tocar y elegir. **El celular es la contraseña**, se escribe como sea (con 0, 15, espacios o +54 9) y el cliente no la puede cambiar.
 - Si el celular ya había reservado como invitado, la cuenta usa el mismo registro y conserva su historial. Un celular = una cuenta por barbería.
 - **Mi cuenta** (`/<enlace>/mi-cuenta`): saludo con nombre, usuario y celular, tarjeta de sellos, próximas citas e historial, y el botón **Pedir cambio de contraseña** (le avisa al dueño). El cliente solo mira: los sellos los maneja la barbería.
@@ -109,6 +137,26 @@ Más adelante:
 6. Entrar como **barbero**: debe ver solo sus citas.
 7. Cancelar desde el enlace de la cita como cliente: debe llegar el aviso "Cita cancelada por el cliente".
 
+### Negocio (Fase 7)
+1. Ejecutar `sql/018_negocio.sql` y activar los módulos Inventario y ventas y Gastos e informes.
+2. En la ficha de un barbero, poner comisión 50 % en servicios y $500 fijo por producto.
+3. En la Agenda, tocar **Cobrar** en una cita: pagar en efectivo con vuelto. La cita debe quedar «Cobrada» y atendida, con su sello.
+4. **Nueva venta** con un servicio y un producto con stock, dividiendo el pago (efectivo + transferencia). El stock debe bajar. Imprimir el comprobante.
+5. Intentar cobrar con pagos que no suman el total: debe rechazarlo.
+6. Anular una venta: el stock vuelve.
+7. Registrar un gasto en efectivo y hacer el **Cierre de caja**: debe restar el gasto y mostrar si sobra o falta.
+8. **Informes** del mes: revisar comisiones por barbero y descargar el Excel.
+9. Entrar como barbero: solo debe ver su agenda, sin botones para marcar, cancelar ni cobrar.
+
+### Contenido (Fase 6)
+1. Ejecutar `sql/017_contenido.sql` y activar los módulos Noticias y Galería.
+2. Mi página → Avisos: publicar uno «Importante» y una promoción. Deben verse en la página; con fecha «hasta» vencida, deben desaparecer solos.
+3. Galería: subir varias fotos con distintas categorías; en la página, filtrar y abrir el visor.
+4. Reglas y datos: cambiar una regla y publicar. En `/<enlace>/reglas` debe verse la versión nueva y en el historial la versión 1.
+5. Inicio → **Cerrar hoy** con un motivo: la página dice «Hoy estamos cerrados» y no ofrece horas para hoy. **Abrir de nuevo**.
+6. Compartir y QR: descargar el QR, escanearlo con el celular e imprimir el cartel. Mandar el enlace por WhatsApp y ver la vista previa.
+7. Con la página de la barbería abierta en el celular, cambiar un precio en el panel: en menos de un minuto (o al volver a la pestaña) debe verse el precio nuevo.
+
 ### Clientes y sellos (Fase 5)
 1. Ejecutar `sql/016_clientes_fidelizacion.sql`. Activar el módulo **Fidelización** en `/superadmin` y configurar la tarjeta en Clientes → Tarjeta de sellos.
 2. Abrir `/<enlace>/registro` y escribir un usuario que ya exista (por ejemplo el del barbero): debe decir que está en uso y sugerir otros.
@@ -140,12 +188,9 @@ Más adelante:
 | Paso | Contenido |
 |---|---|
 | **Factura electrónica ARCA** (cuando el cliente tenga su alta) | Facturas A, B o C con CAE y código QR. Necesita CUIT, certificado digital y conexión con ARCA (o un proveedor intermediario). |
-| **Fase 6. Contenido** | Noticias y avisos, galería, reglas y política editables, código QR descargable. |
-| **Fase 7. Negocio** | Ventas en el local, gastos, cierre de caja, comisiones, reportes y Excel. |
 | **Fase 8. Calidad** | Pruebas de flujos completos, revisión de seguridad, accesibilidad y manual del dueño. |
 | **Pago en línea** (cuando lo pidas) | Mercado Pago Checkout Pro en la tienda: cobra comisión solo por venta, sin mensualidad. |
 
 ### Pendientes que dependen de una fase posterior
 - **Moneda por barbería:** hoy es ARS fija para todas. Hace falta si se vende CortApp en otro país.
-- **Reglas y política editables**: Fase 6. Mientras tanto salen de una plantilla fija.
 - El ícono de la PWA es una "C" provisional generada por código.

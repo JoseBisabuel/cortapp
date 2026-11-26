@@ -1,6 +1,6 @@
 /**
  * Textos legales por defecto de cada barbería. Son plantillas de referencia;
- * en la Fase 6 el dueño podrá editarlas y se versionarán. Las variables {…}
+ * el dueño puede editarlas desde el panel y cada cambio queda como una versión nueva (ver lib/legal.ts). Las variables {…}
  * se reemplazan con la configuración real.
  */
 
@@ -63,7 +63,7 @@ export function defaultPrivacy(ctx: LegalContext): { title: string; body: string
     {
       title: "Consultas y reclamos",
       body: [
-        `Escriba a ${ctx.contact}. Las consultas se responden en un máximo de 10 días hábiles y los reclamos en un máximo de 15 días hábiles, prorrogables según lo que establece la ley.`,
+        `Escriba a ${ctx.contact}. Las solicitudes de acceso se responden en un plazo máximo de 10 días corridos, y las de rectificación, actualización o supresión en un máximo de 5 días hábiles (Ley 25.326, artículos 14 y 16).`,
       ],
     },
     {

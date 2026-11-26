@@ -13,6 +13,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { AgendaFilters } from "@/components/agenda/agenda-filters";
 import { AppointmentActions } from "@/components/agenda/appointment-actions";
 import { PushToggle } from "@/components/agenda/push-toggle";
+import { isPublicModuleEnabled } from "@/lib/public-modules";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,7 +52,10 @@ export default async function AgendaPage({ searchParams }: PageProps<"/dashboard
 
   const from = view === "semana" ? weekStart(date) : date;
   const to = view === "semana" ? addDaysToDate(from, 6) : date;
-  const appointments = await getAgenda({ from, to, barberoId });
+  const [appointments, salesOn] = await Promise.all([
+    getAgenda({ from, to, barberoId }),
+    isOwner ? isPublicModuleEnabled(profile.organization_id, "inventario_ventas") : Promise.resolve(false),
+  ]);
 
   const step = view === "semana" ? 7 : 1;
   const link = (params: Record<string, string | null>) => {
@@ -83,12 +87,14 @@ export default async function AgendaPage({ searchParams }: PageProps<"/dashboard
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {isOwner && (
           <Button asChild>
             <Link href="/dashboard/agenda/nueva">
               <Plus aria-hidden="true" />
               Nueva cita
             </Link>
           </Button>
+          )}
           {isOwner && (
             <Button asChild variant="outline">
               <Link href="/dashboard/agenda/ajustes">
@@ -157,7 +163,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/dashboard
       </dl>
 
       {view === "dia" ? (
-        <DayList appointments={appointments} orgName={org?.name ?? ""} showBarbero={isOwner && !barberoId} />
+        <DayList appointments={appointments} orgName={org?.name ?? ""} showBarbero={isOwner && !barberoId} canManage={isOwner} canCharge={salesOn} />
       ) : (
         <div className="flex flex-col gap-6">
           {Array.from({ length: 7 }, (_, i) => addDaysToDate(from, i)).map((day) => {
@@ -176,7 +182,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/dashboard
                 {list.length === 0 ? (
                   <p className="text-sm text-brand-muted">Sin citas.</p>
                 ) : (
-                  <DayList appointments={list} orgName={org?.name ?? ""} showBarbero={isOwner && !barberoId} compact />
+                  <DayList appointments={list} orgName={org?.name ?? ""} showBarbero={isOwner && !barberoId} canManage={isOwner} canCharge={salesOn} compact />
                 )}
               </section>
             );
@@ -202,11 +208,16 @@ function DayList({
   appointments,
   orgName,
   showBarbero,
+  canManage,
+  canCharge = false,
   compact = false,
 }: {
   appointments: AgendaAppointment[];
   orgName: string;
   showBarbero: boolean;
+  /** Solo el admin cambia estados y cobra; el barbero solo ve. */
+  canManage: boolean;
+  canCharge?: boolean;
   compact?: boolean;
 }) {
   if (appointments.length === 0) {
@@ -254,6 +265,9 @@ function DayList({
                   status={a.status}
                   started={started}
                   whatsappUrl={whatsappLink(a.client_phone, message)}
+                  canManage={canManage}
+                  chargeHref={canCharge && !a.charged && (a.status === "agendada" || a.status === "atendida") ? `/dashboard/caja/nueva?cita=${a.id}` : null}
+                  charged={a.charged}
                 />
               </CardContent>
             </Card>

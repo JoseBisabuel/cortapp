@@ -34,6 +34,11 @@ export interface ReceiptData {
   };
   items: { name: string; quantity: number; unitPrice: number }[];
   total: number;
+  /** "Comprobante de venta", "Comprobante de pedido"... */
+  docTitle?: string;
+  subtotal?: number;
+  discount?: number;
+  payments?: { label: string; amount: number }[];
 }
 
 const WIDTH_KEY = "cortapp.ticketWidth";
@@ -135,6 +140,7 @@ export function ThermalReceipt({ data }: { data: ReceiptData }) {
         <div className="flex flex-col items-center border-t border-dashed border-black pt-2 text-center">
           <span className="flex h-8 w-8 items-center justify-center border-2 border-black text-lg font-bold">X</span>
           <p className="mt-1 font-bold">{NOT_INVOICE_LEGEND}</p>
+          {data.docTitle && <p className="font-bold">{data.docTitle}</p>}
           <p>Comprobante N.º {data.number}</p>
           <p>Fecha: {data.dateLabel}</p>
           {data.cancelled && <p className="font-bold">*** ANULADO ***</p>}
@@ -164,10 +170,33 @@ export function ThermalReceipt({ data }: { data: ReceiptData }) {
           ))}
         </div>
 
+        {data.discount ? (
+          <div className="flex flex-col border-t border-dashed border-black pt-2">
+            <div className="flex justify-between gap-2">
+              <span>Subtotal</span>
+              <span>{formatMoney(data.subtotal ?? data.total + data.discount)}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span>Descuento</span>
+              <span>-{formatMoney(data.discount)}</span>
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex justify-between border-t border-dashed border-black pt-2 text-[1.1em] font-bold">
           <span>TOTAL</span>
           <span>{formatMoney(data.total)}</span>
         </div>
+        {data.payments && data.payments.length > 0 && (
+          <div className="flex flex-col">
+            {data.payments.map((p, i) => (
+              <div key={i} className="flex justify-between gap-2">
+                <span>Pago: {p.label}</span>
+                <span>{formatMoney(p.amount)}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {emisor.footer && <p className="border-t border-dashed border-black pt-2 text-center">{emisor.footer}</p>}
         <p className="border-t border-dashed border-black pt-2 text-center font-bold">{NOT_INVOICE_LEGEND}</p>

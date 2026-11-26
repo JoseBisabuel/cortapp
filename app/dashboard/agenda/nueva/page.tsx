@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-import { requireProfile } from "@/lib/auth";
+import { requireOwner } from "@/lib/permissions";
 import { todayLocal } from "@/lib/agenda-data";
 import { createClient } from "@/lib/supabase/server";
 import { ManualAppointmentForm } from "@/components/agenda/manual-appointment-form";
@@ -10,17 +9,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PROVIDER_FILTER } from "@/lib/providers";
 
 export default async function NuevaCitaPage({ searchParams }: PageProps<"/dashboard/agenda/nueva">) {
-  const profile = await requireProfile();
-  if ((profile.role !== "owner" && profile.role !== "barbero") || !profile.organization_id) redirect("/dashboard");
+  // Solo el admin carga citas a mano.
+  const profile = await requireOwner();
   const query = await searchParams;
   const fecha = typeof query.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.fecha) ? query.fecha : todayLocal();
 
   const supabase = await createClient();
   const [{ data: services }, { data: barberos }, { data: settings }] = await Promise.all([
     supabase.from("services").select("id, name, price, duration_min").eq("is_active", true).order("sort_order").order("name"),
-    profile.role === "owner"
-      ? supabase.from("profiles").select("id, full_name").or(PROVIDER_FILTER).eq("is_active", true).order("full_name")
-      : Promise.resolve({ data: null }),
+    supabase.from("profiles").select("id, full_name").or(PROVIDER_FILTER).eq("is_active", true).order("full_name"),
     supabase.from("agenda_settings").select("slot_step_min").eq("organization_id", profile.organization_id).maybeSingle(),
   ]);
 

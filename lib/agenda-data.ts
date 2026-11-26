@@ -19,6 +19,8 @@ export interface AgendaAppointment {
   barberoName: string;
   /** Fecha local "YYYY-MM-DD" de la cita. */
   date: string;
+  /** Ya tiene una venta pagada (solo lo sabe el dueño). */
+  charged: boolean;
 }
 
 export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
@@ -63,9 +65,17 @@ export async function getAgenda(params: {
     : { data: [] as { id: string; full_name: string }[] };
   const names = new Map((barberos ?? []).map((b) => [b.id, b.full_name]));
 
+  // Citas ya cobradas (RLS: solo el dueño ve las ventas; para el barbero queda vacío).
+  const apptIds = (rows ?? []).map((r) => r.id);
+  const { data: sales } = apptIds.length
+    ? await supabase.from("sales").select("appointment_id").in("appointment_id", apptIds).eq("status", "pagada")
+    : { data: [] as { appointment_id: string | null }[] };
+  const charged = new Set((sales ?? []).map((s) => s.appointment_id));
+
   return (rows ?? []).map((r) => ({
     ...r,
     barberoName: names.get(r.barbero_id) ?? "Barbero",
     date: localDateOf(new Date(r.starts_at).getTime()),
+    charged: charged.has(r.id),
   }));
 }

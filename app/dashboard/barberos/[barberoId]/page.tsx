@@ -6,6 +6,8 @@ import { manageableSedes, requireManager } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { BarberoPasswordForm, BarberoSedesForm, EditBarberoForm } from "@/components/config/barbero-forms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CommissionForm } from "@/components/negocio/commission-form";
+import { isPublicModuleEnabled } from "@/lib/public-modules";
 
 export default async function BarberoDetailPage({ params }: PageProps<"/dashboard/barberos/[barberoId]">) {
   const { barberoId } = await params;
@@ -19,6 +21,10 @@ export default async function BarberoDetailPage({ params }: PageProps<"/dashboar
     manageableSedes(profile),
   ]);
   if (!barbero) notFound();
+  const salesOn = profile.role === "owner" && (await isPublicModuleEnabled(profile.organization_id, "inventario_ventas"));
+  const { data: commission } = salesOn
+    ? await supabase.from("barbero_commissions").select("*").eq("profile_id", barbero.id).maybeSingle()
+    : { data: null };
 
   return (
     <div className="flex flex-col gap-6">
@@ -62,6 +68,23 @@ export default async function BarberoDetailPage({ params }: PageProps<"/dashboar
           <p className="mt-3 text-xs text-brand-muted">El horario de cada barbero se define dentro de cada sede.</p>
         </CardContent>
       </Card>
+      )}
+
+      {salesOn && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Comisión</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CommissionForm
+              barberoId={barbero.id}
+              serviceMode={commission?.service_mode ?? "porcentaje"}
+              serviceValue={Number(commission?.service_value ?? 0)}
+              productMode={commission?.product_mode ?? "porcentaje"}
+              productValue={Number(commission?.product_value ?? 0)}
+            />
+          </CardContent>
+        </Card>
       )}
 
       <Card>

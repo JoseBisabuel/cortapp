@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Check, Loader2, MessageCircle, RotateCcw, UserX, X } from "lucide-react";
+import Link from "next/link";
+import { Banknote, Check, Loader2, MessageCircle, RotateCcw, UserX, X } from "lucide-react";
 
 import { setAppointmentStatus } from "@/lib/actions/agenda";
 import { Button } from "@/components/ui/button";
@@ -12,10 +13,23 @@ interface AppointmentActionsProps {
   /** Ya pasó la hora de inicio (para ofrecer "Atendida" / "No asistió"). */
   started: boolean;
   whatsappUrl: string;
+  /** false = barbero: solo ve la cita y puede escribirle al cliente. */
+  canManage: boolean;
+  /** Enlace para cobrar la cita (solo admin con ventas activas). */
+  chargeHref?: string | null;
+  charged?: boolean;
 }
 
 /** Botones de una cita: atendida, no asistió, cancelar, deshacer y WhatsApp. */
-export function AppointmentActions({ appointmentId, status, started, whatsappUrl }: AppointmentActionsProps) {
+export function AppointmentActions({
+  appointmentId,
+  status,
+  started,
+  whatsappUrl,
+  canManage,
+  chargeHref = null,
+  charged = false,
+}: AppointmentActionsProps) {
   const [pending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
 
@@ -33,7 +47,21 @@ export function AppointmentActions({ appointmentId, status, started, whatsappUrl
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        {status === "agendada" && (
+        {chargeHref && (
+          <Button asChild size="sm">
+            <Link href={chargeHref}>
+              <Banknote aria-hidden="true" />
+              Cobrar
+            </Link>
+          </Button>
+        )}
+        {charged && (
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-success">
+            <Check className="h-4 w-4" aria-hidden="true" />
+            Cobrada
+          </span>
+        )}
+        {canManage && status === "agendada" && (
           <>
             <Button type="button" size="sm" onClick={() => change("atendida")} disabled={pending}>
               {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
@@ -64,7 +92,7 @@ export function AppointmentActions({ appointmentId, status, started, whatsappUrl
             </Button>
           </>
         )}
-        {(status === "atendida" || status === "no_asistio" || cancelled) && (
+        {canManage && (status === "atendida" || status === "no_asistio" || cancelled) && (
           <Button
             type="button"
             size="sm"

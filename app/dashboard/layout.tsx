@@ -32,6 +32,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     getEnabledModuleKeys(profile.organization_id),
   ]);
   const hasStore = modules.has(MODULE_KEYS.TIENDA);
+  const hasSales = modules.has(MODULE_KEYS.INVENTARIO_VENTAS);
+  const hasReports = modules.has(MODULE_KEYS.GASTOS_INFORMES);
   const canSeeActivity = profile.role === "owner" || profile.role === "admin_sede";
   const isOwner = profile.role === "owner";
   const isBarbero = profile.role === "barbero";
@@ -39,8 +41,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const links: { href: string; label: string }[] = [
     { href: "/dashboard", label: "Inicio" },
     ...(isOwner || isBarbero ? [{ href: "/dashboard/agenda", label: "Agenda" }] : []),
+    ...(isOwner && hasSales ? [{ href: "/dashboard/caja", label: "Caja" }] : []),
     ...(isOwner ? [{ href: "/dashboard/clientes", label: "Clientes" }] : []),
     ...(isOwner && hasStore ? [{ href: "/dashboard/tienda", label: "Tienda" }] : []),
+    ...(isOwner ? [{ href: "/dashboard/pagina", label: "Mi página" }] : []),
     ...(isOwner ? [{ href: "/dashboard/barberia", label: "Mi barbería" }] : []),
     ...(canSeeActivity
       ? [
@@ -49,6 +53,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           { href: "/dashboard/barberos", label: "Barberos" },
         ]
       : []),
+    ...(isOwner && hasReports ? [{ href: "/dashboard/informes", label: "Informes" }] : []),
     ...(isOwner ? [{ href: "/dashboard/modulos", label: "Módulos" }] : []),
     ...(canSeeActivity ? [{ href: "/dashboard/actividad", label: "Actividad" }] : []),
   ];

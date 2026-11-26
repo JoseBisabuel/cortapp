@@ -142,6 +142,8 @@ export type Client = {
   rules_accepted_at: string | null;
   data_accepted_at: string | null;
   custom_password: boolean;
+  rules_version: number | null;
+  privacy_version: number | null;
 };
 
 export type LoyaltyProgram = {
@@ -195,6 +197,8 @@ export type Appointment = {
   status_changed_by: string | null;
   status_changed_at: string | null;
   created_at: string;
+  rules_version: number | null;
+  privacy_version: number | null;
 };
 
 export type ModuleDef = {
@@ -286,6 +290,126 @@ export type OrderItem = {
   quantity: number;
 };
 
+export type Announcement = {
+  id: string;
+  organization_id: string;
+  title: string;
+  body: string | null;
+  kind: "aviso" | "promo" | "importante";
+  image_url: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type GalleryPhoto = {
+  id: string;
+  organization_id: string;
+  url: string;
+  caption: string | null;
+  category: "local" | "trabajos" | "productos";
+  sort_order: number;
+  created_at: string;
+};
+
+export type LegalDocumentRow = {
+  id: string;
+  organization_id: string;
+  kind: "reglas" | "privacidad";
+  version: number;
+  content: string;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type PaymentMethod = "efectivo" | "transferencia" | "tarjeta" | "mercadopago";
+export type CommissionMode = "porcentaje" | "fijo";
+
+export type BarberoCommission = {
+  profile_id: string;
+  organization_id: string;
+  service_mode: CommissionMode;
+  service_value: number;
+  product_mode: CommissionMode;
+  product_value: number;
+  updated_at: string;
+};
+
+export type Sale = {
+  id: string;
+  organization_id: string;
+  number: number;
+  client_id: string | null;
+  customer_name: string | null;
+  appointment_id: string | null;
+  order_id: string | null;
+  subtotal: number;
+  discount: number;
+  discount_reason: string | null;
+  total: number;
+  loyalty_redeemed: boolean;
+  notes: string | null;
+  status: "pagada" | "anulada";
+  void_reason: string | null;
+  voided_at: string | null;
+  voided_by: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type SaleItem = {
+  id: string;
+  sale_id: string;
+  organization_id: string;
+  kind: "servicio" | "producto";
+  service_id: string | null;
+  product_id: string | null;
+  name: string;
+  unit_price: number;
+  quantity: number;
+  barbero_id: string | null;
+  commission: number;
+};
+
+export type SalePayment = {
+  id: string;
+  sale_id: string;
+  organization_id: string;
+  method: PaymentMethod;
+  amount: number;
+};
+
+export type Expense = {
+  id: string;
+  organization_id: string;
+  spent_on: string;
+  category: string;
+  description: string | null;
+  amount: number;
+  method: PaymentMethod;
+  receipt_url: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type CashClosing = {
+  id: string;
+  organization_id: string;
+  closed_on: string;
+  opening_cash: number;
+  cash_sales: number;
+  cash_expenses: number;
+  expected_cash: number;
+  counted_cash: number;
+  difference: number;
+  by_method: Record<string, number>;
+  notes: string | null;
+  closed_by: string | null;
+  created_at: string;
+};
+
 export type PushSubscriptionRow = {
   id: string;
   user_id: string;
@@ -375,6 +499,15 @@ export type Database = {
       loyalty_programs: Table<LoyaltyProgram, Pick<LoyaltyProgram, "organization_id"> & Partial<LoyaltyProgram>>;
       stamp_events: Table<StampEvent, Pick<StampEvent, "organization_id" | "client_id" | "kind" | "amount"> & Partial<StampEvent>>;
       password_requests: Table<PasswordRequest, Pick<PasswordRequest, "organization_id" | "profile_id"> & Partial<PasswordRequest>>;
+      announcements: Table<Announcement, Pick<Announcement, "organization_id" | "title"> & Partial<Announcement>>;
+      gallery_photos: Table<GalleryPhoto, Pick<GalleryPhoto, "organization_id" | "url"> & Partial<GalleryPhoto>>;
+      legal_documents: Table<LegalDocumentRow, Pick<LegalDocumentRow, "organization_id" | "kind" | "version" | "content"> & Partial<LegalDocumentRow>>;
+      barbero_commissions: Table<BarberoCommission, Pick<BarberoCommission, "profile_id" | "organization_id"> & Partial<BarberoCommission>>;
+      sales: Table<Sale, Pick<Sale, "organization_id" | "number" | "subtotal" | "total"> & Partial<Sale>>;
+      sale_items: Table<SaleItem, Omit<SaleItem, "id"> & Partial<SaleItem>>;
+      sale_payments: Table<SalePayment, Omit<SalePayment, "id"> & Partial<SalePayment>>;
+      expenses: Table<Expense, Pick<Expense, "organization_id" | "spent_on" | "category" | "amount"> & Partial<Expense>>;
+      cash_closings: Table<CashClosing, Pick<CashClosing, "organization_id" | "closed_on" | "expected_cash" | "counted_cash" | "difference"> & Partial<CashClosing>>;
       push_subscriptions: Table<
         PushSubscriptionRow,
         Pick<PushSubscriptionRow, "user_id" | "endpoint" | "p256dh" | "auth"> & Partial<PushSubscriptionRow>
@@ -420,6 +553,11 @@ export type Database = {
       remove_appointment_stamp: { Args: { p_org: string; p_appt: string }; Returns: undefined };
       remove_stamp: { Args: { p_org: string; p_client: string; p_actor: string; p_note?: string | null }; Returns: number };
       redeem_reward: { Args: { p_org: string; p_client: string; p_actor: string }; Returns: number };
+      create_sale: {
+        Args: { p_org: string; p_actor: string; p_data: unknown };
+        Returns: { out_id: string; out_number: number; out_total: number }[];
+      };
+      void_sale: { Args: { p_org: string; p_sale: string; p_actor: string; p_reason: string | null }; Returns: undefined };
       save_weekly_hours: {
         Args: { p_sede: string; p_barbero: string | null; p_blocks: unknown };
         Returns: undefined;

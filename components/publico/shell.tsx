@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { BrandFooter } from "@/components/brand-footer";
+import { AutoRefresh } from "@/components/publico/auto-refresh";
 import { DEFAULT_THEME_COLOR, isHexColor, readableInk } from "@/lib/theme";
 
 /**
@@ -19,6 +20,7 @@ export function PublicShell({
 
   return (
     <div className="pub flex min-h-screen flex-col" style={style}>
+      <AutoRefresh />
       <div className="flex-1">{children}</div>
       <BrandFooter className="!py-6 text-white/50 [&_a]:text-white/80" />
     </div>
