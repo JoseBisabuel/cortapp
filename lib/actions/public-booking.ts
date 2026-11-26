@@ -1,13 +1,15 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 
 import { addDaysToDate, localDateOf, computeAvailableDays, computeDaySlots } from "@/lib/availability";
 import { loadAvailabilityParams } from "@/lib/availability-data";
-import { formatTime, LOCAL_UTC_OFFSET } from "@/lib/dates";
+import { formatLongDate, formatTime, LOCAL_UTC_OFFSET } from "@/lib/dates";
 import { friendlyDbError } from "@/lib/db-errors";
 import { googleCalendarUrl } from "@/lib/ics";
 import { getPublicOrganization } from "@/lib/public-data";
+import { notifyStaff } from "@/lib/push";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { renderWhatsappTemplate } from "@/lib/whatsapp-templates";
@@ -191,6 +193,21 @@ export async function createBooking(input: unknown): Promise<BookingResult> {
     admin.from("sedes").select("name, address, whatsapp").eq("id", appt.sede_id).single(),
   ]);
 
+  // Aviso push al dueño y al barbero (después de responder, para no demorar al cliente).
+  const bookedAppt = appt;
+  after(() =>
+    notifyStaff(
+      org.id,
+      {
+        title: "Nueva cita",
+        body: `${data.name} · ${bookedAppt.service_name} · ${formatLongDate(bookedAppt.starts_at)} ${formatTime(bookedAppt.starts_at)}`,
+        url: `/dashboard/agenda?fecha=${localDateOf(new Date(bookedAppt.starts_at).getTime())}`,
+        tag: `cita-${booked!.out_id}`,
+      },
+      { barberoId: bookedAppt.barbero_id }
+    )
+  );
+
   const appointmentUrl = `${origin}/${org.slug}/cita/${booked.out_token}`;
   const message = renderWhatsappTemplate(org.whatsapp_template, {
     organizationName: org.name,
@@ -249,6 +266,25 @@ export async function cancelBooking(input: unknown): Promise<{ ok: boolean; erro
   if (error) {
     return { ok: false, error: friendlyDbError(error, "cancelBooking", "No se pudo cancelar la cita") };
   }
+  after(async () => {
+    const { data: appt } = await admin
+      .from("appointments")
+      .select("id, client_name, starts_at, barbero_id")
+      .eq("organization_id", org.id)
+      .eq("token", parsed.data.token)
+      .maybeSingle();
+    if (!appt) return;
+    await notifyStaff(
+      org.id,
+      {
+        title: "Cita cancelada por el cliente",
+        body: `${appt.client_name} · ${formatLongDate(appt.starts_at)} ${formatTime(appt.starts_at)}`,
+        url: `/dashboard/agenda?fecha=${localDateOf(new Date(appt.starts_at).getTime())}`,
+        tag: `cita-${appt.id}`,
+      },
+      { barberoId: appt.barbero_id }
+    );
+  });
   return { ok: true };
 }
 
@@ -275,7 +311,28 @@ export async function rescheduleBooking(
       p_new_starts_at: parsed.data.startsAt,
       p_barbero: barberoId,
     });
-    if (!error && rows && rows[0]) return { ok: true, token: rows[0].out_token };
+    if (!error && rows && rows[0]) {
+      const newId = rows[0].out_id;
+      after(async () => {
+        const { data: appt } = await admin
+          .from("appointments")
+          .select("client_name, starts_at, barbero_id")
+          .eq("id", newId)
+          .maybeSingle();
+        if (!appt) return;
+        await notifyStaff(
+          org.id,
+          {
+            title: "Cita reprogramada",
+            body: `${appt.client_name} · nueva hora: ${formatLongDate(appt.starts_at)} ${formatTime(appt.starts_at)}`,
+            url: `/dashboard/agenda?fecha=${localDateOf(new Date(appt.starts_at).getTime())}`,
+            tag: `cita-${newId}`,
+          },
+          { barberoId: appt.barbero_id }
+        );
+      });
+      return { ok: true, token: rows[0].out_token };
+    }
     lastError = error;
     if (error?.message?.includes("acaba de ser tomado")) {
       taken = true;

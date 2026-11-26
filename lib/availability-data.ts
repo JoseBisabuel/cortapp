@@ -3,6 +3,7 @@ import "server-only";
 import type { AvailabilityParams, BarberoAvailability, HourWindow } from "@/lib/availability";
 import { getAgendaSettings } from "@/lib/public-data";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { PROVIDER_FILTER } from "@/lib/providers";
 
 const toMinutes = (time: string) => {
   const [h, m] = time.split(":").map(Number);
@@ -54,7 +55,7 @@ export async function loadAvailabilityParams(args: {
     .from("profiles")
     .select("id")
     .eq("organization_id", organizationId)
-    .eq("role", "barbero")
+    .or(PROVIDER_FILTER)
     .eq("is_active", true)
     .in("id", candidateIds);
   const barberoIds = (activeBarberos ?? []).map((b) => b.id);

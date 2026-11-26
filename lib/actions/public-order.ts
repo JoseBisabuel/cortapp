@@ -1,10 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 
 import { formatMoney } from "@/lib/dates";
 import { friendlyDbError } from "@/lib/db-errors";
 import { getPublicOrganization, getPublicSedes } from "@/lib/public-data";
+import { notifyStaff } from "@/lib/push";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { isStoreEnabled } from "@/lib/store-data";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -79,6 +81,19 @@ export async function placePublicOrder(input: unknown): Promise<OrderResult> {
     `A nombre de: ${data.name}`,
     ...(data.notes ? [`Nota: ${data.notes}`] : []),
   ].join("\n");
+
+  after(() =>
+    notifyStaff(
+      org.id,
+      {
+        title: `Nuevo pedido N.º ${placed.out_number}`,
+        body: `${data.name} · ${formatMoney(placed.out_total)}`,
+        url: `/dashboard/tienda/pedidos/${placed.out_id}`,
+        tag: `pedido-${placed.out_id}`,
+      },
+      { ownersOnly: true }
+    )
+  );
 
   const whatsapp = sedes[0]?.whatsapp;
   return {

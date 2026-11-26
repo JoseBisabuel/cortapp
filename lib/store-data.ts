@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 
+import { isPublicModuleEnabled } from "@/lib/public-modules";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { PublicCategory, PublicProduct } from "@/lib/store-catalog";
 
@@ -13,17 +14,7 @@ export { pickFeatured } from "@/lib/store-catalog";
  */
 
 /** ¿La barbería tiene la tienda contratada? */
-export const isStoreEnabled = cache(async (organizationId: string): Promise<boolean> => {
-  const admin = createAdminClient();
-  const { data } = await admin
-    .from("organization_modules")
-    .select("enabled, modules!inner(key)")
-    .eq("organization_id", organizationId)
-    .eq("modules.key", "tienda")
-    .eq("enabled", true)
-    .maybeSingle();
-  return Boolean(data);
-});
+export const isStoreEnabled = (organizationId: string) => isPublicModuleEnabled(organizationId, "tienda");
 
 export const getPublicCatalog = cache(
   async (organizationId: string): Promise<{ categories: PublicCategory[]; products: PublicProduct[] }> => {

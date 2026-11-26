@@ -1,42 +1,60 @@
-# Manual corto: instalar CortApp como app (PWA) y activar avisos
+# Manual: CortApp en la pantalla de inicio del celular y avisos de citas
 
-CortApp **no se descarga de Google Play ni de App Store**: se instala desde el navegador y es gratis. Queda con su ícono en la pantalla de inicio, como cualquier app.
+CortApp **no se descarga de Google Play ni de App Store**. Se agrega desde el navegador, es gratis y queda con su ícono en la pantalla de inicio, como cualquier app.
 
-## Instalar en Android (Chrome)
+Hay dos usos distintos:
 
-1. Abre el enlace del panel en **Chrome**.
+| Quién | Qué agrega | Dirección | Al tocar el ícono abre |
+|---|---|---|---|
+| Dueño y barberos | El **panel** de CortApp | `https://cortapp-phi.vercel.app/login` | El panel (agenda, tienda...) |
+| Clientes | La **página de la barbería** | `https://cortapp-phi.vercel.app/<enlace>` (ej. `/stilo24k`) | La página de la barbería, con su nombre |
+
+---
+
+## 1. Agregar a la pantalla de inicio
+
+### Android (Chrome)
+1. Abre la dirección en **Chrome**.
 2. Toca el menú **⋮** (arriba a la derecha).
-3. Elige **Instalar app** (o **Agregar a la pantalla de inicio**).
-4. Confirma. Aparece el ícono de CortApp; ábrelo desde ahí.
+3. Elige **Instalar app** o **Agregar a la pantalla de inicio**.
+4. Confirma. Aparece el ícono; ábrelo desde ahí.
 
-## Instalar en iPhone (Safari)
+### iPhone (Safari)
+Debe ser **Safari**, con iOS 16.4 o superior.
+1. Abre la dirección en **Safari**.
+2. Toca **Compartir** (el cuadrado con la flecha hacia arriba).
+3. Elige **Agregar a pantalla de inicio** y toca **Agregar**.
+4. A partir de ahora abre CortApp **desde ese ícono**, no desde Safari.
 
-Debe ser **Safari** y iOS 16.4 o superior.
+> En iPhone, los avisos solo funcionan si CortApp se agregó así y se abre desde el ícono.
 
-1. Abre el enlace del panel en **Safari**.
-2. Toca el botón **Compartir** (cuadrado con flecha hacia arriba).
-3. Elige **Agregar a pantalla de inicio**.
-4. Toca **Agregar**. Abre CortApp **desde ese ícono**, no desde Safari.
+### Computador (Chrome o Edge)
+Junto a la barra de direcciones aparece un ícono de **Instalar**. Púlsalo y confirma.
 
-> En iPhone las notificaciones solo funcionan si la app fue instalada así.
+---
 
-## Instalar en computador (Chrome o Edge)
+## 2. Activar los avisos de citas (dueño y barberos)
 
-Al lado de la barra de direcciones aparece un ícono de **Instalar**. Púlsalo y confirma.
+1. Abre CortApp **desde el ícono** e inicia sesión.
+2. Entra a **Agenda** y baja hasta **Avisos de citas nuevas**.
+3. Toca **Activar avisos en este dispositivo** y luego **Permitir**.
+4. Hazlo en **cada** celular o computador donde quieras recibirlos.
 
-## Activar las notificaciones (cuando estén habilitadas, Fase 4)
+Qué avisa:
+- **Dueño:** citas nuevas, cancelaciones y reprogramaciones de todos los barberos, y pedidos nuevos de la tienda.
+- **Barbero:** citas nuevas, cancelaciones y reprogramaciones **suyas**.
 
-1. Abre CortApp ya instalada e inicia sesión.
-2. Cuando pida permiso para notificaciones, toca **Permitir**.
-3. Llegarán avisos de citas nuevas, cancelaciones y nuevos clientes, incluso con la app cerrada.
+Con el panel abierto, además, suena un tono y aparece un aviso arriba a la derecha. El botón del parlante, junto a la campana, lo silencia.
 
-## Si no llegan los avisos
+---
 
-- Revisa que el permiso de notificaciones esté en **Permitir** (ajustes del teléfono → CortApp, o candado junto a la dirección en el navegador).
-- Que no esté activo el modo **No molestar** ni el ahorro extremo de batería.
-- En iPhone, confirma que abres la app desde el ícono de inicio.
-- Cierra sesión y vuelve a entrar para que el teléfono se registre de nuevo.
+## 3. Si no llegan los avisos
+
+- Revisa que el permiso de notificaciones esté en **Permitir**: en los ajustes del teléfono → CortApp, o en el candado junto a la dirección en el navegador.
+- Que no esté activo **No molestar** ni el ahorro extremo de batería.
+- En iPhone, confirma que abres CortApp desde el ícono de inicio.
+- En Agenda, toca **Desactivar** y luego **Activar avisos en este dispositivo** otra vez.
 
 ## Costo
 
-Ninguno: no hay cuenta de desarrollador ni pago por notificaciones. Los avisos usan el estándar gratuito Web Push.
+Ninguno: no hay cuenta de desarrollador ni pago por avisos. Se usa el estándar gratuito Web Push.

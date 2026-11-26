@@ -46,7 +46,9 @@ export function LoginForm({ barberia }: LoginFormProps) {
         return;
       }
 
-      router.replace(data.role === "super_admin" ? "/superadmin" : "/dashboard");
+      router.replace(
+        data.role === "super_admin" ? "/superadmin" : data.role === "cliente" && slug ? `/${slug}/mi-cuenta` : "/dashboard"
+      );
       router.refresh();
     } catch {
       setError("No se pudo conectar con el servidor");
@@ -121,7 +123,7 @@ export function LoginForm({ barberia }: LoginFormProps) {
                 <p className="mt-1">
                   ¿Eres cliente nuevo?{" "}
                   <Link
-                    href={`/registro?barberia=${encodeURIComponent(slug)}`}
+                    href={`/${slug}/registro`}
                     className="font-semibold underline"
                   >
                     Regístrate en esta barbería
@@ -136,6 +138,14 @@ export function LoginForm({ barberia }: LoginFormProps) {
             Ingresar
           </Button>
         </form>
+        {slug && (
+          <p className="mt-5 text-center text-sm text-brand-muted">
+            ¿Eres cliente nuevo?{" "}
+            <Link href={`/${slug}/registro`} className="font-semibold text-brand-dark underline">
+              Crea tu cuenta
+            </Link>
+          </p>
+        )}
       </div>
       <div className="absolute inset-x-0 bottom-0 z-10">
         <BrandFooter className="text-white/50 [&_a]:text-white/80" />

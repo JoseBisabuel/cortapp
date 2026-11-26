@@ -38,8 +38,8 @@ export async function updateSede(
       address: parsed.data.address,
       phone: parsed.data.phone,
       whatsapp: parsed.data.whatsapp,
-      // Desactivar una sede solo lo hace el dueño.
-      ...(profile.role === "owner" ? { is_active: formData.get("isActive") === "on" } : {}),
+      // Una sola sede por barbería: siempre activa (no se desactiva desde aquí).
+      is_active: true,
     })
     .eq("id", sedeId);
   if (error) return { error: friendlyDbError(error, "updateSede", "No se pudo guardar la sede") };

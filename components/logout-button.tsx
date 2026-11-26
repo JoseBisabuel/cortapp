@@ -3,12 +3,12 @@
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 
-export function LogoutButton({ className = "" }: { className?: string }) {
+export function LogoutButton({ className = "", redirectTo = "/login" }: { className?: string; redirectTo?: string }) {
   const router = useRouter();
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/login");
+    router.replace(redirectTo);
     router.refresh();
   }
 

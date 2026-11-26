@@ -4,6 +4,7 @@ import { requireOwner } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { ServiceForm } from "@/components/config/service-form";
 import { Card, CardContent } from "@/components/ui/card";
+import { PROVIDER_FILTER } from "@/lib/providers";
 
 export default async function EditServicePage({ params }: PageProps<"/dashboard/servicios/[serviceId]">) {
   const { serviceId } = await params;
@@ -12,7 +13,7 @@ export default async function EditServicePage({ params }: PageProps<"/dashboard/
 
   const [{ data: service }, { data: barberos }, { data: links }] = await Promise.all([
     supabase.from("services").select("*").eq("id", serviceId).eq("organization_id", profile.organization_id).maybeSingle(),
-    supabase.from("profiles").select("id, full_name").eq("organization_id", profile.organization_id).eq("role", "barbero").order("full_name"),
+    supabase.from("profiles").select("id, full_name").eq("organization_id", profile.organization_id).or(PROVIDER_FILTER).order("full_name"),
     supabase.from("barbero_services").select("barbero_id").eq("service_id", serviceId),
   ]);
   if (!service) notFound();

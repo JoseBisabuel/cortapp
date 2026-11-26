@@ -3,6 +3,7 @@ import { cache } from "react";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Organization, Sede } from "@/lib/supabase/types";
+import { PROVIDER_FILTER } from "@/lib/providers";
 
 /**
  * Lecturas para las páginas PÚBLICAS (perfil, cita). Usan la service role
@@ -103,7 +104,7 @@ export async function getPublicBarberos(organizationId: string, sedeId: string):
     .from("profiles")
     .select("id, full_name, bio, specialties, avatar_url")
     .eq("organization_id", organizationId)
-    .eq("role", "barbero")
+    .or(PROVIDER_FILTER)
     .eq("is_active", true)
     .in("id", ids)
     .order("full_name");

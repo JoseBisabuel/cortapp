@@ -87,7 +87,7 @@ export async function saveAgendaSettings(
   if (error) return { error: friendlyDbError(error, "saveAgendaSettings", "No se pudieron guardar los parámetros") };
 
   await logActivity(profile, { action: "Cambió los parámetros de la agenda", entity: "agenda" });
-  revalidatePath("/dashboard/agenda");
+  revalidatePath("/dashboard/agenda/ajustes");
   return { ok: true };
 }
 

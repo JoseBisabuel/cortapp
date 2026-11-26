@@ -6,6 +6,8 @@ import { getCurrentOrganization, requireProfile } from "@/lib/auth";
 import { BrandFooter } from "@/components/brand-footer";
 import { BrandLogo } from "@/components/brand-logo";
 import { LogoutButton } from "@/components/logout-button";
+import { DashboardNav } from "@/components/dashboard-nav";
+import { LiveAlerts } from "@/components/agenda/live-alerts";
 import { getEnabledModuleKeys, MODULE_KEYS } from "@/lib/modules";
 import { DEFAULT_THEME_COLOR, isHexColor, readableInk } from "@/lib/theme";
 
@@ -18,8 +20,12 @@ const ROLE_LABEL = {
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
   if (profile.role === "super_admin") redirect("/superadmin");
-  // Los clientes no usan el panel del personal.
-  if (profile.role === "cliente" || !profile.organization_id) redirect("/");
+  if (!profile.organization_id) redirect("/login");
+  // Los clientes no usan el panel del personal: van a su cuenta.
+  if (profile.role === "cliente") {
+    const clientOrg = await getCurrentOrganization(profile.organization_id);
+    redirect(clientOrg ? `/${clientOrg.slug}/mi-cuenta` : "/login");
+  }
 
   const [org, modules] = await Promise.all([
     getCurrentOrganization(profile.organization_id),
@@ -28,9 +34,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const hasStore = modules.has(MODULE_KEYS.TIENDA);
   const canSeeActivity = profile.role === "owner" || profile.role === "admin_sede";
   const isOwner = profile.role === "owner";
-  // Menú según el rol: el barbero solo ve su inicio (su agenda llega en la Fase 4).
+  const isBarbero = profile.role === "barbero";
+  // Menú según el rol: el barbero ve su inicio y su agenda.
   const links: { href: string; label: string }[] = [
     { href: "/dashboard", label: "Inicio" },
+    ...(isOwner || isBarbero ? [{ href: "/dashboard/agenda", label: "Agenda" }] : []),
+    ...(isOwner ? [{ href: "/dashboard/clientes", label: "Clientes" }] : []),
+    ...(isOwner && hasStore ? [{ href: "/dashboard/tienda", label: "Tienda" }] : []),
     ...(isOwner ? [{ href: "/dashboard/barberia", label: "Mi barbería" }] : []),
     ...(canSeeActivity
       ? [
@@ -39,13 +49,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           { href: "/dashboard/barberos", label: "Barberos" },
         ]
       : []),
-    ...(isOwner
-      ? [
-          { href: "/dashboard/agenda", label: "Agenda" },
-          ...(hasStore ? [{ href: "/dashboard/tienda", label: "Tienda" }] : []),
-          { href: "/dashboard/modulos", label: "Módulos" },
-        ]
-      : []),
+    ...(isOwner ? [{ href: "/dashboard/modulos", label: "Módulos" }] : []),
     ...(canSeeActivity ? [{ href: "/dashboard/actividad", label: "Actividad" }] : []),
   ];
 
@@ -74,19 +78,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </p>
             </div>
           </Link>
-          <LogoutButton className="text-white/80 hover:text-white" />
+          <div className="flex shrink-0 items-center gap-1">
+            {(isOwner || isBarbero) && (
+              <LiveAlerts organizationId={profile.organization_id} isOwner={isOwner} hasStore={hasStore} />
+            )}
+            <LogoutButton className="text-white/80 hover:text-white" />
+          </div>
         </div>
-        <nav aria-label="Principal" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2 text-sm md:px-8">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="whitespace-nowrap rounded px-3 py-1.5 text-white/80 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <DashboardNav links={links} />
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 md:px-8">{children}</main>
       <BrandFooter />

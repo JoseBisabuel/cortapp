@@ -61,6 +61,8 @@ export type Profile = {
   bio: string | null;
   specialties: string | null;
   is_active: boolean;
+  /** Solo el dueño: también atiende como barbero. */
+  attends: boolean;
   created_at: string;
 };
 
@@ -135,6 +137,39 @@ export type Client = {
   full_name: string;
   no_show_count: number;
   created_at: string;
+  profile_id: string | null;
+  stamps: number;
+  rules_accepted_at: string | null;
+  data_accepted_at: string | null;
+  custom_password: boolean;
+};
+
+export type LoyaltyProgram = {
+  organization_id: string;
+  stamps_required: number;
+  reward: string;
+  updated_at: string;
+};
+
+export type StampEvent = {
+  id: string;
+  organization_id: string;
+  client_id: string;
+  kind: "sello" | "canje" | "ajuste";
+  amount: number;
+  appointment_id: string | null;
+  note: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type PasswordRequest = {
+  id: string;
+  organization_id: string;
+  profile_id: string;
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
 };
 
 export type Appointment = {
@@ -251,6 +286,17 @@ export type OrderItem = {
   quantity: number;
 };
 
+export type PushSubscriptionRow = {
+  id: string;
+  user_id: string;
+  organization_id: string | null;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent: string | null;
+  created_at: string;
+};
+
 type Table<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
   Row: Row;
   Insert: Insert;
@@ -326,6 +372,13 @@ export type Database = {
       products: Table<Product, Pick<Product, "organization_id" | "name" | "price"> & Partial<Product>>;
       orders: Table<Order, Pick<Order, "organization_id" | "number" | "customer_name" | "customer_phone" | "total"> & Partial<Order>>;
       order_items: Table<OrderItem, Omit<OrderItem, "id"> & Partial<OrderItem>>;
+      loyalty_programs: Table<LoyaltyProgram, Pick<LoyaltyProgram, "organization_id"> & Partial<LoyaltyProgram>>;
+      stamp_events: Table<StampEvent, Pick<StampEvent, "organization_id" | "client_id" | "kind" | "amount"> & Partial<StampEvent>>;
+      password_requests: Table<PasswordRequest, Pick<PasswordRequest, "organization_id" | "profile_id"> & Partial<PasswordRequest>>;
+      push_subscriptions: Table<
+        PushSubscriptionRow,
+        Pick<PushSubscriptionRow, "user_id" | "endpoint" | "p256dh" | "auth"> & Partial<PushSubscriptionRow>
+      >;
       activity_log: Table<
         ActivityLog,
         Pick<ActivityLog, "username" | "role" | "action"> & Partial<ActivityLog>
@@ -360,6 +413,13 @@ export type Database = {
         Args: { p_org: string; p_name: string; p_phone: string; p_items: unknown; p_notes?: string | null };
         Returns: { out_id: string; out_number: number; out_total: number }[];
       };
+      add_stamp: {
+        Args: { p_org: string; p_client: string; p_appt: string | null; p_actor: string; p_note?: string | null };
+        Returns: number;
+      };
+      remove_appointment_stamp: { Args: { p_org: string; p_appt: string }; Returns: undefined };
+      remove_stamp: { Args: { p_org: string; p_client: string; p_actor: string; p_note?: string | null }; Returns: number };
+      redeem_reward: { Args: { p_org: string; p_client: string; p_actor: string }; Returns: number };
       save_weekly_hours: {
         Args: { p_sede: string; p_barbero: string | null; p_blocks: unknown };
         Returns: undefined;

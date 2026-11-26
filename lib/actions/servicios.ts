@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { validImageUrl } from "@/lib/storage";
 import type { ActionResult } from "@/lib/actions/types";
 import { serviceSchema } from "@/lib/validations/config";
+import { PROVIDER_FILTER } from "@/lib/providers";
 
 /** Crea (serviceId = null) o actualiza un servicio. Solo el dueño. */
 export async function saveService(
@@ -39,7 +40,7 @@ export async function saveService(
       .from("profiles")
       .select("id")
       .eq("organization_id", profile.organization_id)
-      .eq("role", "barbero")
+      .or(PROVIDER_FILTER)
       .in("id", parsed.data.barberoIds);
     barberoIds = (valid ?? []).map((b) => b.id);
   }

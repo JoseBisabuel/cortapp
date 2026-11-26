@@ -146,7 +146,18 @@ body {
   animation: border-sweep 5s linear infinite;
 }
 
+/* Indicador del menú del panel: se desliza hasta la sección activa. */
+.nav-indicator {
+  transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: nav-glow 0.5s ease-out;
+}
+@keyframes nav-glow {
+  from { opacity: 0; transform: scaleY(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .nav-indicator { transition: none; animation: none; }
   .animate-rise, .animate-float, .animate-glow, .orb-gold, .orb-amber,
   .login-bg::before, .login-bg::after, .login-card::before { animation: none !important; }
   * { scroll-behavior: auto !important; }

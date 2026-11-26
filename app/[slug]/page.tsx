@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, MessageCircle, Navigation, Phone, Scissors, ShoppingBag } from "lucide-react";
+import { ChevronRight, MessageCircle, Navigation, Phone, Scissors, ShoppingBag, UserRound } from "lucide-react";
 
 import { BookingFlow } from "@/components/publico/booking-flow";
 import { SedeSelector } from "@/components/publico/sede-selector";
@@ -10,7 +10,7 @@ import { ShareButton } from "@/components/publico/share-button";
 import { PublicShell } from "@/components/publico/shell";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/publico/social-icons";
 import { nowMs } from "@/lib/clock";
-import { formatMoney, formatMinutesOfDay, WEEKDAYS } from "@/lib/dates";
+import { formatMinutesOfDay, WEEKDAYS } from "@/lib/dates";
 import { computeOpenStatus } from "@/lib/open-status";
 import {
   getAgendaSettings,
@@ -20,7 +20,9 @@ import {
   getPublicServices,
   getSedeSchedule,
 } from "@/lib/public-data";
+import { getClientSession } from "@/lib/client-session";
 import { getPublicCatalog, isStoreEnabled, pickFeatured } from "@/lib/store-data";
+import { formatMobile } from "@/lib/phone";
 import { whatsappLink } from "@/lib/whatsapp";
 import { AgendaBanner } from "@/components/tienda/agenda-banner";
 import { StoreBottomBar } from "@/components/tienda/bottom-bar";
@@ -80,12 +82,13 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
     );
   }
 
-  const [services, barberos, schedule, settings, storeOn] = await Promise.all([
+  const [services, barberos, schedule, settings, storeOn, client] = await Promise.all([
     getPublicServices(org.id, sede.id),
     getPublicBarberos(org.id, sede.id),
     getSedeSchedule(sede.id),
     getAgendaSettings(org.id),
     isStoreEnabled(org.id),
+    getClientSession(org.id),
   ]);
   // Tienda: si está contratada y tiene productos, la portada muestra los destacados.
   const catalog = storeOn ? await getPublicCatalog(org.id) : null;
@@ -186,6 +189,17 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
               </a>
             ))}
             <ShareButton title={org.name} />
+            {client ? (
+              <Link href={`/${org.slug}/mi-cuenta`} className="pub-btn">
+                <UserRound className="h-4 w-4" aria-hidden="true" />
+                Hola, {client.fullName.split(" ")[0]}
+              </Link>
+            ) : (
+              <Link href={`/login?barberia=${org.slug}`} className="pub-btn">
+                <UserRound className="h-4 w-4" aria-hidden="true" />
+                Ingresar o crear cuenta
+              </Link>
+            )}
           </nav>
 
           {sedes.length > 1 && <SedeSelector sedes={sedes.map((s) => ({ id: s.id, name: s.name, address: s.address }))} selectedId={sede.id} />}
@@ -216,33 +230,14 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
             slug={org.slug}
             sedeId={sede.id}
             sedeName={sede.name}
+            hasHours={hasHours}
+            client={client ? { name: client.fullName, phone: client.phone ? formatMobile(client.phone).replace("+54 9 ", "") : "" } : null}
+            whatsappUrl={sede.whatsapp ? whatsappLink(sede.whatsapp, `Hola ${org.name}, quiero pedir un turno.`) : null}
             services={services}
             barberos={barberos}
             maxDaysAhead={settings.max_days_ahead}
             turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || null}
           />
-
-          {/* Servicios */}
-          {services.length > 0 && (
-            <section aria-labelledby="servicios-title" className="pub-card p-5 sm:p-6">
-              <h2 id="servicios-title" className="font-display text-2xl font-bold">Servicios</h2>
-              <ul className="mt-4 flex flex-col divide-y divide-[var(--pub-line)]">
-                {services.map((s) => (
-                  <li key={s.id} className="flex items-center gap-4 py-3">
-                    {s.photo_url && <Image src={s.photo_url} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl object-cover" />}
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold">{s.name}</p>
-                      {s.description && <p className="pub-muted text-sm">{s.description}</p>}
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="pub-accent font-semibold">{formatMoney(s.price)}</p>
-                      <p className="pub-muted text-xs">{s.duration_min} min</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           {/* Barberos */}
           {barberos.length > 0 && (

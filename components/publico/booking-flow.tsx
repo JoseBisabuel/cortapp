@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { CalendarPlus, Check, Loader2, MessageCircle } from "lucide-react";
+import Image from "next/image";
+import { CalendarPlus, Check, Loader2, MessageCircle, Scissors } from "lucide-react";
 
 import { createBooking, type BookingSuccess } from "@/lib/actions/public-booking";
 import { formatMoney, formatLongDate, formatTime } from "@/lib/dates";
@@ -18,11 +19,27 @@ interface BookingFlowProps {
   maxDaysAhead: number;
   /** Llave pública de Cloudflare Turnstile (null = sin captcha). */
   turnstileSiteKey: string | null;
+  /** La sede tiene horario de atención cargado. */
+  hasHours: boolean;
+  /** Enlace de WhatsApp de la barbería, para cuando aún no se puede reservar. */
+  whatsappUrl: string | null;
+  /** Cliente con sesión: sus datos van precargados. */
+  client?: { name: string; phone: string } | null;
 }
 
 type Step = "service" | "barbero" | "datetime" | "data" | "done";
 
-export function BookingFlow({ slug, sedeId, sedeName, services, barberos, maxDaysAhead, turnstileSiteKey }: BookingFlowProps) {
+export function BookingFlow({
+  slug,
+  sedeId,
+  services,
+  barberos,
+  maxDaysAhead,
+  turnstileSiteKey,
+  hasHours,
+  whatsappUrl,
+  client = null,
+}: BookingFlowProps) {
   const [step, setStep] = React.useState<Step>("service");
   const [service, setService] = React.useState<PublicService | null>(null);
   // null = "cualquier barbero disponible".
@@ -32,8 +49,8 @@ export function BookingFlow({ slug, sedeId, sedeName, services, barberos, maxDay
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
 
-  const [name, setName] = React.useState("");
-  const [phone, setPhone] = React.useState("");
+  const [name, setName] = React.useState(client?.name ?? "");
+  const [phone, setPhone] = React.useState(client?.phone ?? "");
   const [acceptRules, setAcceptRules] = React.useState(false);
   const [acceptData, setAcceptData] = React.useState(false);
   const [captcha, setCaptcha] = React.useState<string | null>(null);
@@ -141,9 +158,21 @@ export function BookingFlow({ slug, sedeId, sedeName, services, barberos, maxDay
       <h2 id="agendar-title" className="font-display text-2xl font-bold">
         Agenda tu cita
       </h2>
-      <p className="pub-muted mt-1 text-sm">Sede {sedeName}. Tu cupo queda separado al instante, sin esperar confirmación.</p>
+      <p className="pub-muted mt-1 text-sm">Tu cupo queda separado al instante, sin esperar confirmación.</p>
 
-      {step !== "done" && (
+      {(barberos.length === 0 || !hasHours || services.length === 0) && (
+        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-[var(--pub-line)] bg-[var(--pub-card-2)] p-4 text-sm">
+          <p>La reserva en línea abrirá muy pronto.</p>
+          {whatsappUrl && (
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="pub-btn pub-btn-primary self-start">
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Pide tu turno por WhatsApp
+            </a>
+          )}
+        </div>
+      )}
+
+      {step !== "done" && barberos.length > 0 && hasHours && services.length > 0 && (
         <ol className="mt-4 flex flex-wrap gap-2 text-xs" aria-label="Pasos">
           {stepLabels.map((s, i) => (
             <li
@@ -161,22 +190,34 @@ export function BookingFlow({ slug, sedeId, sedeName, services, barberos, maxDay
         {notice && <p role="status" className="mb-4 rounded-xl bg-amber-500/15 px-3 py-2 text-sm text-amber-300">{notice}</p>}
         {error && <p role="alert" className="mb-4 rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-300">{error}</p>}
 
-        {step === "service" && (
-          <div className="flex flex-col gap-3">
-            {services.length === 0 && <p className="pub-muted text-sm">Esta sede aún no tiene servicios disponibles.</p>}
+        {step === "service" && barberos.length > 0 && hasHours && (
+          <ul className="flex flex-col gap-3">
             {services.map((s) => (
-              <button key={s.id} type="button" onClick={() => chooseService(s)} className="pub-chip flex w-full items-center justify-between gap-3 py-3 text-left">
-                <span>
-                  <span className="block">{s.name}</span>
-                  {s.description && <span className="pub-muted block text-xs font-normal">{s.description}</span>}
-                </span>
-                <span className="shrink-0 text-right text-sm">
-                  <span className="pub-accent block">{formatMoney(s.price)}</span>
-                  <span className="pub-muted block text-xs font-normal">{s.duration_min} min</span>
-                </span>
-              </button>
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => chooseService(s)}
+                  className="pub-chip flex w-full items-center gap-4 p-3 text-left"
+                >
+                  {s.photo_url ? (
+                    <Image src={s.photo_url} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+                  ) : (
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-black/30">
+                      <Scissors className="pub-accent h-6 w-6" aria-hidden="true" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base">{s.name}</span>
+                    {s.description && <span className="pub-muted block text-sm font-normal">{s.description}</span>}
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="pub-accent block text-base">{formatMoney(s.price)}</span>
+                    <span className="pub-muted block text-xs font-normal">{s.duration_min} min</span>
+                  </span>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
 
         {step === "barbero" && service && (
@@ -241,7 +282,7 @@ export function BookingFlow({ slug, sedeId, sedeName, services, barberos, maxDay
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="bk-phone" className="text-sm font-medium">Celular</label>
-              <input id="bk-phone" className="pub-input" value={phone} onChange={(e) => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" placeholder="300 123 4567" aria-describedby="bk-phone-help" />
+              <input id="bk-phone" className="pub-input" value={phone} onChange={(e) => setPhone(e.target.value)} readOnly={Boolean(client)} required inputMode="tel" autoComplete="tel" placeholder="3456 54-4511" aria-describedby="bk-phone-help" />
               <p id="bk-phone-help" className="pub-muted text-xs">
                 Es obligatorio: con tu celular confirmamos que la cita es tuya, te avisamos si hay cambios y contamos tus asistencias para tus beneficios.
               </p>
@@ -285,7 +326,6 @@ export function BookingFlow({ slug, sedeId, sedeName, services, barberos, maxDay
               <div className="flex justify-between gap-3"><dt className="pub-muted">Día</dt><dd className="capitalize">{formatLongDate(result.summary.startsAt)}</dd></div>
               <div className="flex justify-between gap-3"><dt className="pub-muted">Hora</dt><dd>{formatTime(result.summary.startsAt)}</dd></div>
               <div className="flex justify-between gap-3"><dt className="pub-muted">Barbero</dt><dd>{result.summary.barberoName}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="pub-muted">Sede</dt><dd>{result.summary.sedeName}</dd></div>
             </dl>
 
             <div className="flex flex-col gap-2">

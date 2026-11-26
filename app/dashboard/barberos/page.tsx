@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { OwnerAttendsCard } from "@/components/config/owner-attends-card";
 
 export default async function BarberosPage() {
   const profile = await requireManager();
@@ -45,6 +46,20 @@ export default async function BarberosPage() {
           </Button>
         )}
       </div>
+
+      {profile.role === "owner" && (
+        <Card>
+          <CardContent className="p-5">
+            <OwnerAttendsCard
+              organizationId={profile.organization_id}
+              attends={profile.attends}
+              avatarUrl={profile.avatar_url}
+              bio={profile.bio}
+              specialties={profile.specialties}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {list.length === 0 ? (
         <div className="rounded-[var(--radius-brand-md)] border border-dashed border-brand-border bg-white p-10 text-center text-brand-muted">

@@ -8,6 +8,7 @@ import {
 } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeMobile } from "@/lib/phone";
 import { loginSchema } from "@/lib/validations/auth";
 
 const INVALID_CREDENTIALS = "Usuario o contraseña incorrectos";
@@ -127,10 +128,18 @@ export async function POST(request: Request) {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: profile.auth_email,
-    password,
-  });
+  // La contraseña de un cliente es su celular: se acepta como lo escriba
+  // (con espacios, guiones, 0, 15 o +54 9). Si el dueño le puso otra, se usa tal cual.
+  const attempts = [password];
+  if (profile.role === "cliente") {
+    const mobile = normalizeMobile(password);
+    if (mobile) attempts.unshift(mobile.replace(/\D/g, "").slice(-10));
+  }
+  let error: unknown = true;
+  for (const attempt of [...new Set(attempts)]) {
+    ({ error } = await supabase.auth.signInWithPassword({ email: profile.auth_email, password: attempt }));
+    if (!error) break;
+  }
   if (error) return fail();
 
   // El estado de la cuenta se revela solo a quien ya acertó la contraseña.

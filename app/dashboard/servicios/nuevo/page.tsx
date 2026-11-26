@@ -2,6 +2,7 @@ import { requireOwner } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { ServiceForm } from "@/components/config/service-form";
 import { Card, CardContent } from "@/components/ui/card";
+import { PROVIDER_FILTER } from "@/lib/providers";
 
 export default async function NewServicePage() {
   const profile = await requireOwner();
@@ -10,7 +11,7 @@ export default async function NewServicePage() {
     .from("profiles")
     .select("id, full_name")
     .eq("organization_id", profile.organization_id)
-    .eq("role", "barbero")
+    .or(PROVIDER_FILTER)
     .order("full_name");
 
   return (

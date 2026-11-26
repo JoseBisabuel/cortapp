@@ -83,3 +83,32 @@ describe("destacados de la portada", () => {
     assert.equal(pickFeatured(list).length, 6);
   });
 });
+
+import { pickSuggestions, slugifyName, usernameCandidates } from "../lib/username-suggest.ts";
+
+describe("sugerencias de usuario", () => {
+  it("quita tildes y espacios del nombre", () => {
+    assert.equal(slugifyName("José Pérez Ñandú"), "jose.perez.nandu");
+  });
+
+  it("sugiere usuarios válidos distintos del pedido", () => {
+    const list = usernameCandidates("juan", "Juan Gómez", 42);
+    assert.ok(list.length >= 3);
+    for (const u of list) {
+      assert.match(u, /^[a-z0-9._]{4,20}$/);
+      assert.notEqual(u, "juan");
+    }
+    assert.ok(list.includes("juan.gomez"));
+  });
+
+  it("descarta los ya tomados", () => {
+    const list = usernameCandidates("juan", "Juan Gómez", 42);
+    const picked = pickSuggestions(list, new Set([list[0], list[1]]));
+    assert.ok(!picked.includes(list[0]) && !picked.includes(list[1]));
+    assert.equal(picked.length, 3);
+  });
+
+  it("funciona con nombres cortos o raros", () => {
+    for (const u of usernameCandidates("al", "Al", 7)) assert.match(u, /^[a-z0-9._]{4,20}$/);
+  });
+});

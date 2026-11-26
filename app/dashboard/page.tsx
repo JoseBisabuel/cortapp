@@ -2,8 +2,12 @@ import Link from "next/link";
 import { Check, Circle } from "lucide-react";
 
 import { requireProfile } from "@/lib/auth";
+import { getAgenda, todayLocal } from "@/lib/agenda-data";
+import { nowMs } from "@/lib/clock";
+import { formatTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PROVIDER_FILTER } from "@/lib/providers";
 
 export default async function DashboardHomePage() {
   const profile = await requireProfile();
@@ -16,10 +20,15 @@ export default async function DashboardHomePage() {
     ? await Promise.all([
         supabase.from("services").select("id", { count: "exact", head: true }).eq("is_active", true),
         supabase.from("weekly_hours").select("id", { count: "exact", head: true }).is("barbero_id", null),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "barbero"),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).or(PROVIDER_FILTER),
         supabase.from("sedes").select("id, name, address").order("created_at"),
       ])
     : [{ count: 0 }, { count: 0 }, { count: 0 }, { data: [] }];
+
+  // Próximas citas de hoy (el barbero ve solo las suyas por RLS).
+  const canSeeAgenda = profile.role === "owner" || profile.role === "barbero";
+  const today = canSeeAgenda ? await getAgenda({ from: todayLocal(), to: todayLocal() }) : [];
+  const upcoming = today.filter((a) => a.status === "agendada" && new Date(a.ends_at).getTime() > nowMs()).slice(0, 5);
 
   const steps = [
     { done: (services ?? 0) > 0, label: "Crea tus servicios con precio y duración", href: "/dashboard/servicios", ownerOnly: true },
@@ -34,7 +43,7 @@ export default async function DashboardHomePage() {
         <p className="text-sm text-brand-muted">
           {isManager
             ? "Deja tu barbería lista para recibir citas."
-            : "Tu agenda estará disponible muy pronto."}
+            : "Estas son tus próximas citas de hoy."}
         </p>
       </div>
 
@@ -58,6 +67,34 @@ export default async function DashboardHomePage() {
                 </li>
               ))}
             </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {canSeeAgenda && (
+        <Card>
+          <CardHeader className="flex-row items-center justify-between gap-3">
+            <CardTitle>Próximas citas de hoy</CardTitle>
+            <Link href="/dashboard/agenda" className="text-sm text-brand-dark underline">
+              Ver agenda
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {upcoming.length === 0 ? (
+              <p className="text-sm text-brand-muted">No quedan citas por atender hoy.</p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-brand-border text-sm">
+                {upcoming.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="font-semibold text-brand-ink">{formatTime(a.starts_at)}</span>
+                    <span className="min-w-0 flex-1 truncate text-brand-ink">
+                      {a.client_name} · {a.service_name}
+                    </span>
+                    {profile.role === "owner" && <span className="shrink-0 text-brand-muted">{a.barberoName}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       )}
