@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CortApp">
+  <!-- Logo provisional de CortApp: poste de barbería + tijeras. Reemplazable. -->
+  <rect width="512" height="512" rx="112" fill="#14110F"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#D4A24C" stroke-opacity=".35" stroke-width="4"/>
+  <!-- Poste -->
+  <g transform="translate(256 256) rotate(-18)">
+    <rect x="-52" y="-168" width="104" height="336" rx="52" fill="#F5EFE6"/>
+    <clipPath id="p"><rect x="-52" y="-168" width="104" height="336" rx="52"/></clipPath>
+    <g clip-path="url(#p)" fill="#D4A24C">
+      <path d="M-52 -120 L52 -170 L52 -130 L-52 -80 Z"/>
+      <path d="M-52 -40 L52 -90 L52 -50 L-52 0 Z"/>
+      <path d="M-52 40 L52 -10 L52 30 L-52 80 Z"/>
+      <path d="M-52 120 L52 70 L52 110 L-52 160 Z"/>
+    </g>
+    <rect x="-64" y="-184" width="128" height="30" rx="15" fill="#D4A24C"/>
+    <rect x="-64" y="154" width="128" height="30" rx="15" fill="#D4A24C"/>
+  </g>
+</svg>
