@@ -46,3 +46,18 @@ describe("períodos de informes", () => {
     assert.equal(wide.from, "2025-11-25");
   });
 });
+
+import { replaceSlugInPath } from "../lib/slug-path.ts";
+
+describe("enlace anterior de una barbería", () => {
+  it("cambia el primer tramo y conserva la página y los datos", () => {
+    assert.equal(replaceSlugInPath("/stilo24k", "stilo24k", "matimedinaestilista"), "/matimedinaestilista");
+    assert.equal(replaceSlugInPath("/stilo24k/agendar?x=1", "stilo24k", "matimedinaestilista"), "/matimedinaestilista/agendar?x=1");
+    assert.equal(replaceSlugInPath("/Stilo24K/cita/abc/calendario", "stilo24k", "matimedinaestilista"), "/matimedinaestilista/cita/abc/calendario");
+  });
+
+  it("si la dirección no es la esperada, lleva a la portada del enlace nuevo", () => {
+    assert.equal(replaceSlugInPath("/otra-cosa/agendar", "stilo24k", "matimedinaestilista"), "/matimedinaestilista");
+    assert.equal(replaceSlugInPath("", "stilo24k", "matimedinaestilista"), "/matimedinaestilista");
+  });
+});

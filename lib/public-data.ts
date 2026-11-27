@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 
+import { resolveSlugAlias } from "@/lib/slug-alias";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Organization, Sede } from "@/lib/supabase/types";
 import { PROVIDER_FILTER } from "@/lib/providers";
@@ -27,16 +28,21 @@ export type PublicOrganization = Pick<
   | "is_active"
 >;
 
+const ORG_COLUMNS =
+  "id, name, slug, tagline, logo_url, cover_url, theme_color, instagram_url, tiktok_url, facebook_url, whatsapp_template, is_active";
+
+/**
+ * Barbería por su enlace. Si el enlace es uno anterior (la barbería lo
+ * cambió) o una variante, devuelve la misma barbería con su enlace oficial.
+ */
 export const getPublicOrganization = cache(async (slug: string): Promise<PublicOrganization | null> => {
   const admin = createAdminClient();
-  const { data } = await admin
-    .from("organizations")
-    .select(
-      "id, name, slug, tagline, logo_url, cover_url, theme_color, instagram_url, tiktok_url, facebook_url, whatsapp_template, is_active"
-    )
-    .eq("slug", slug)
-    .maybeSingle();
-  return data ?? null;
+  const { data } = await admin.from("organizations").select(ORG_COLUMNS).eq("slug", slug).maybeSingle();
+  if (data) return data;
+  const canonical = await resolveSlugAlias(slug);
+  if (!canonical) return null;
+  const { data: current } = await admin.from("organizations").select(ORG_COLUMNS).eq("slug", canonical).maybeSingle();
+  return current ?? null;
 });
 
 export const getPublicSedes = cache(async (organizationId: string): Promise<Sede[]> => {

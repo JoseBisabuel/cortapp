@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ChangeSlugForm } from "@/components/superadmin/change-slug-form";
 import { ModuleToggleList } from "@/components/superadmin/module-toggle-list";
 import { PlanForm } from "@/components/superadmin/plan-form";
 import { OrganizationDangerZone } from "@/components/superadmin/organization-danger-zone";
@@ -16,7 +17,7 @@ export default async function OrganizationDetailPage({
   const { orgId } = await params;
   const admin = createAdminClient();
 
-  const [{ data: org }, { data: modules }, { data: orgModules }, { data: owners }] =
+  const [{ data: org }, { data: modules }, { data: orgModules }, { data: owners }, { data: aliasRows }] =
     await Promise.all([
       admin.from("organizations").select("*").eq("id", orgId).maybeSingle(),
       admin.from("modules").select("*").order("name"),
@@ -26,6 +27,7 @@ export default async function OrganizationDetailPage({
         .select("id, username, full_name")
         .eq("organization_id", orgId)
         .eq("role", "owner"),
+      admin.from("slug_aliases").select("alias").eq("organization_id", orgId).order("alias"),
     ]);
 
   if (!org) notFound();
@@ -63,6 +65,15 @@ export default async function OrganizationDetailPage({
         </CardHeader>
         <CardContent>
           <ModuleToggleList organizationId={org.id} modules={moduleItems} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Enlace público</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ChangeSlugForm organizationId={org.id} slug={org.slug} aliases={(aliasRows ?? []).map((a) => a.alias)} />
         </CardContent>
       </Card>
 

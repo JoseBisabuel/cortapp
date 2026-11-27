@@ -1,0 +1,640 @@
+<title>Manual stilo.24k</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: banda oscura con el logo, índice por tareas fijo a la izquierda en
+     pantallas anchas (chips arriba en celular) y cada tarea como pasos + captura
+     en marco de celular. Colores y letra de la marca de la barbería. */
+  :root {
+    --paper: #f6f3ee;
+    --surface: #ffffff;
+    --ink: #17130f;
+    --muted: #6b6157;
+    --line: #e5ddd1;
+    --gold: #d4a24c;
+    --gold-deep: #9c7328;
+    --band: #14110f;
+    --band-ink: #f3ece2;
+    --tip: #fbf3e2;
+    --warn: #fde9e6;
+    --warn-ink: #9a2a20;
+    --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+    --font-body: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #110e0b; --surface: #1b1713; --ink: #f1e9dd; --muted: #a99d8f; --line: #2e2721;
+      --gold: #ddb062; --gold-deep: #e8c17a; --band: #0a0806; --band-ink: #f3ece2;
+      --tip: #2a2216; --warn: #3a1d19; --warn-ink: #f3a397; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #110e0b; --surface: #1b1713; --ink: #f1e9dd; --muted: #a99d8f; --line: #2e2721;
+    --gold: #ddb062; --gold-deep: #e8c17a; --band: #0a0806; --band-ink: #f3ece2;
+    --tip: #2a2216; --warn: #3a1d19; --warn-ink: #f3a397; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+  h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+  h3 { font-size: 1.3rem; }
+  p { margin: 0; }
+  a { color: var(--gold-deep); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+  /* Portada */
+  .cover { background: radial-gradient(ellipse at 15% 0%, rgba(212, 162, 76, .28), transparent 55%), var(--band); color: var(--band-ink); }
+  .cover .wrap { display: grid; gap: 28px; padding-block: 48px 40px; }
+  .brand { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .brand img { width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; background: #000; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; font-weight: 600; color: var(--gold); }
+  .cover h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+  .cover .lead { max-width: 62ch; color: #cfc4b5; font-size: 1.05rem; }
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .link-card { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; padding: 14px; display: grid; gap: 6px; min-width: 0; }
+  .link-card strong { font-size: .95rem; }
+  .link-card span { color: #b9ad9e; font-size: .85rem; }
+  .url { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .url code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .82rem; color: var(--band-ink); background: rgba(0, 0, 0, .35); padding: 6px 8px; border-radius: 8px; }
+  .copy { flex-shrink: 0; border: 1px solid var(--gold); background: transparent; color: var(--gold); border-radius: 8px; padding: 6px 10px; font: 600 .8rem var(--font-body); cursor: pointer; }
+  .copy:hover { background: rgba(212, 162, 76, .15); }
+
+  /* Resumen del día */
+  .day { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding-block: 32px 8px; }
+  .day li { list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 4px; }
+  .day li b { font-family: var(--font-display); font-size: 1.1rem; }
+  .day li .when { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--gold-deep); font-weight: 600; }
+  .day ol { display: contents; }
+
+  /* Cuerpo con índice */
+  .body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; padding-block: 32px 64px; align-items: start; }
+  nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 2px; font-size: .92rem; }
+  nav.toc p { font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  nav.toc a { color: var(--ink); text-decoration: none; padding: 6px 10px; border-radius: 8px; border-left: 3px solid transparent; }
+  nav.toc a:hover { background: var(--surface); border-left-color: var(--gold); }
+  main { display: grid; gap: 72px; min-width: 0; }
+
+  section.chapter { display: grid; gap: 28px; scroll-margin-top: 16px; min-width: 0; }
+  .chapter-head { display: grid; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  .chapter-head p { color: var(--muted); max-width: 65ch; }
+  .task { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+  .task.no-shot { grid-template-columns: minmax(0, 1fr); }
+  .task .text { display: grid; gap: 12px; min-width: 0; }
+  .task .text > p { max-width: 62ch; }
+  ol.steps { margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
+  ol.steps li { list-style: none; counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; }
+  ol.steps li::before { content: counter(step); width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #17130f; font-weight: 700; font-size: .85rem; display: grid; place-items: center; margin-top: 1px; }
+  ul.points { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .btn-name { font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
+  .tip, .warn { border-radius: 12px; padding: 12px 14px; font-size: .95rem; max-width: 62ch; }
+  .tip { background: var(--tip); border-left: 4px solid var(--gold); }
+  .warn { background: var(--warn); border-left: 4px solid var(--warn-ink); color: var(--ink); }
+  .tip b, .warn b { display: block; margin-bottom: 2px; }
+
+  figure.phone { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  .frame { width: 100%; max-width: 280px; border-radius: 26px; padding: 8px; background: #0d0b09; box-shadow: 0 10px 30px rgba(20, 17, 15, .18); }
+  .frame img { display: block; width: 100%; border-radius: 19px; max-height: 620px; object-fit: cover; object-position: top; }
+  .frame.tall img { max-height: none; }
+  figcaption { font-size: .82rem; color: var(--muted); text-align: center; max-width: 280px; }
+
+  details.faq { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  details.faq summary { cursor: pointer; font-weight: 600; }
+  details.faq[open] summary { margin-bottom: 8px; }
+  details.faq p + p { margin-top: 6px; }
+  .faqs { display: grid; gap: 10px; }
+
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+  footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .body { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    nav.toc { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+    nav.toc p { width: 100%; }
+    nav.toc a { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
+    .task { grid-template-columns: minmax(0, 1fr); }
+    figure.phone { justify-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="brand">
+      <img src="img/logo.webp" alt="Logo de Mati Medina, stilo.24k" width="84" height="84">
+      <div>
+        <p class="eyebrow">Manual del dueño · CortApp</p>
+        <h1>stilo.24k</h1>
+      </div>
+    </div>
+    <p class="lead">Todo lo que necesitas para manejar tu barbería desde el celular: la agenda, la caja, los clientes, la tienda y tu página. Cada tarea está en pasos cortos, con la pantalla que vas a ver.</p>
+    <div class="links">
+      <div class="link-card">
+        <strong>Tu página (tienda)</strong>
+        <span>Lo que ven tus clientes. Compártela.</span>
+        <div class="url"><code id="u1">https://cortapp-phi.vercel.app/stilo24k</code><button class="copy" type="button" data-copy="u1">Copiar</button></div>
+      </div>
+      <div class="link-card">
+        <strong>Agendar cita</strong>
+        <span>Directo a la reserva.</span>
+        <div class="url"><code id="u2">https://cortapp-phi.vercel.app/stilo24k/agendar</code><button class="copy" type="button" data-copy="u2">Copiar</button></div>
+      </div>
+      <div class="link-card">
+        <strong>Tu panel</strong>
+        <span>Donde trabajas tú. Entra con tu usuario.</span>
+        <div class="url"><code id="u3">https://cortapp-phi.vercel.app/login</code><button class="copy" type="button" data-copy="u3">Copiar</button></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <ul class="day" aria-label="Tu día con CortApp">
+    <li><span class="when">Al abrir</span><b>Mira la agenda de hoy</b><span>Inicio te muestra las próximas citas.</span></li>
+    <li><span class="when">Cada corte</span><b>Cobrar</b><span>Desde la cita, en dos toques. Suma el sello solo.</span></li>
+    <li><span class="when">Si no abres</span><b>Cerrar hoy</b><span>Nadie reserva y tu página lo avisa.</span></li>
+    <li><span class="when">Al cerrar</span><b>Cierre de caja</b><span>Cuenta el efectivo y compara.</span></li>
+  </ul>
+</div>
+
+<div class="wrap body">
+  <nav class="toc" aria-label="Contenido del manual">
+    <p>Contenido</p>
+    <a href="#empezar">Empezar</a>
+    <a href="#configurar">Configurar la barbería</a>
+    <a href="#agenda">La agenda</a>
+    <a href="#caja">Cobrar y caja</a>
+    <a href="#clientes">Clientes y sellos</a>
+    <a href="#tienda">La tienda</a>
+    <a href="#pagina">Mi página</a>
+    <a href="#informes">Informes</a>
+    <a href="#lo-que-ven">Lo que ve tu cliente</a>
+    <a href="#ayuda">Si algo no funciona</a>
+  </nav>
+
+  <main>
+    <!-- EMPEZAR -->
+    <section class="chapter" id="empezar" aria-labelledby="h-empezar">
+      <div class="chapter-head">
+        <p class="eyebrow">1 · Empezar</p>
+        <h2 id="h-empezar">Entrar y tener CortApp en el celular</h2>
+        <p>CortApp no se baja de Google Play ni de la App Store. Se abre desde el navegador y queda con su ícono en la pantalla de inicio, como cualquier app.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Entrar al panel</h3>
+          <ol class="steps">
+            <li><span>Abre <b>cortapp-phi.vercel.app/login</b>.</span></li>
+            <li><span>Escribe tu <b>usuario</b> y tu <b>contraseña</b>. No hace falta elegir barbería: el sistema sabe cuál es la tuya.</span></li>
+            <li><span>Toca <span class="btn-name">Ingresar</span>. Con el ojito ves la contraseña mientras la escribes.</span></li>
+          </ol>
+          <div class="tip"><b>Tus clientes también entran por acá</b>Desde el enlace de tu barbería ven tu logo y el botón «Crea tu cuenta».</div>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/login.png" alt="Pantalla de inicio de sesión con el logo de la barbería" loading="lazy"></div><figcaption>El inicio de sesión de tu barbería.</figcaption></figure>
+      </div>
+
+      <div class="task no-shot">
+        <div class="text">
+          <h3>Ponerla en la pantalla de inicio</h3>
+          <p><b>Android (Chrome):</b> abre la dirección del panel, toca el menú <b>⋮</b> y elige <span class="btn-name">Instalar app</span>.</p>
+          <p><b>iPhone (Safari):</b> abre la dirección, toca <b>Compartir</b> (el cuadrado con la flecha) y elige <span class="btn-name">Agregar a pantalla de inicio</span>. Después ábrela siempre desde ese ícono.</p>
+          <div class="tip"><b>Avisos de citas nuevas en el celular</b>Ya instalada, entra a <b>Agenda</b>, baja hasta «Avisos de citas nuevas» y toca <span class="btn-name">Activar avisos en este dispositivo</span>, luego <b>Permitir</b>. Te llega cada cita nueva, cada cancelación y cada pedido de la tienda, aunque CortApp esté cerrada.</div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>La pantalla de Inicio</h3>
+          <ul class="points">
+            <li><b>Primeros pasos:</b> los tres puntos tienen que estar en verde para recibir reservas.</li>
+            <li><b>¿Hoy no abres?</b> Escribe el motivo, si quieres, y toca <span class="btn-name">Cerrar hoy</span>. Nadie puede reservar para hoy y tu página muestra «Hoy estamos cerrados». Con <span class="btn-name">Abrir de nuevo</span> lo deshaces.</li>
+            <li><b>Próximas citas de hoy</b>, con la hora y el cliente.</li>
+          </ul>
+          <p>Arriba siempre ves tu logo, quién entró, el parlante (sonido de avisos), la campana (avisos nuevos) y el menú. La sección donde estás queda marcada.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-inicio.png" alt="Pantalla de inicio del panel con primeros pasos y Cerrar hoy" loading="lazy"></div><figcaption>Inicio: lo primero que ves al entrar.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- CONFIGURAR -->
+    <section class="chapter" id="configurar" aria-labelledby="h-configurar">
+      <div class="chapter-head">
+        <p class="eyebrow">2 · Configurar</p>
+        <h2 id="h-configurar">Dejar la barbería lista</h2>
+        <p>Se hace una vez. Después solo cambias lo que haga falta, como un precio o un horario.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Mi barbería: nombre, logo y color</h3>
+          <ol class="steps">
+            <li><span>Entra a <b>Mi barbería</b>.</span></li>
+            <li><span>Sube el <b>logo</b> y la <b>portada</b>, escribe el eslogan y las redes.</span></li>
+            <li><span>Elige el <b>color</b>: se aplica a tu panel y a tu página.</span></li>
+            <li><span>Más abajo, en <b>Datos para comprobantes</b>, carga razón social, CUIT, condición frente al IVA y domicilio. Es opcional: lo que no llenes sale en blanco en el comprobante para completar a mano.</span></li>
+          </ol>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-barberia.png" alt="Formulario de Mi barbería con logo, color y redes" loading="lazy"></div><figcaption>Mi barbería.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Mi sede: horario y WhatsApp</h3>
+          <ol class="steps">
+            <li><span>Entra a <b>Mi sede</b> y completa dirección, teléfono y <b>WhatsApp</b>. A ese número llegan los pedidos de la tienda.</span></li>
+            <li><span>En <b>Horario de atención</b> pon los días y las horas. Puedes poner dos turnos por día, por ejemplo 9:00 a 13:00 y 14:00 a 20:00.</span></li>
+            <li><span>En <b>Días y horas bloqueados</b> marca vacaciones o feriados: esos días no se ofrecen horas.</span></li>
+          </ol>
+          <div class="warn"><b>Sin horario no hay cupos</b>Si tu página dice «La reserva en línea abrirá muy pronto», falta un barbero o el horario.</div>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-sede.png" alt="Pantalla Mi sede con datos y horario" loading="lazy"></div><figcaption>Mi sede.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Servicios</h3>
+          <ol class="steps">
+            <li><span>Entra a <b>Servicios</b> y toca <span class="btn-name">Nuevo servicio</span>.</span></li>
+            <li><span>Pon nombre, precio en pesos, duración y una <b>foto</b>: es la que ve el cliente al reservar.</span></li>
+            <li><span>Si solo algunos barberos lo hacen, márcalos. Si no marcas ninguno, lo hace cualquiera.</span></li>
+          </ol>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-servicios.png" alt="Lista de servicios con foto y precio" loading="lazy"></div><figcaption>Servicios con foto, precio y duración.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Barberos y comisiones</h3>
+          <ol class="steps">
+            <li><span>En <b>Barberos</b> toca <span class="btn-name">Nuevo barbero</span>: nombre, usuario, contraseña y foto. El barbero entra con su usuario y <b>solo ve su agenda</b>.</span></li>
+            <li><span>Si tú también cortas, activa <span class="btn-name">Yo también atiendo</span>: apareces como un barbero más, sin otra cuenta.</span></li>
+            <li><span>Abre la ficha de cada barbero y en <b>Comisión</b> elige <b>porcentaje</b> o <b>valor fijo</b>, para servicios y para productos.</span></li>
+          </ol>
+          <div class="tip"><b>La comisión queda guardada en cada venta</b>Si la cambias, las ventas anteriores no se tocan.</div>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-barbero-ficha.png" alt="Ficha del barbero con comisión por porcentaje o valor fijo" loading="lazy"></div><figcaption>Ficha del barbero con su comisión.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Reglas de la reserva</h3>
+          <p>En <b>Agenda → Ajustes</b> decides cómo reservan tus clientes:</p>
+          <ul class="points">
+            <li><b>Reservar hasta (días):</b> cuántos días hacia adelante. Recomendado: <b>7</b>.</li>
+            <li><b>Anticipación mínima:</b> por ejemplo 60 minutos, para que nadie reserve para dentro de 5 minutos.</li>
+            <li><b>Límite para cancelar</b>, tolerancia de espera y el bloqueo por inasistencias.</li>
+          </ul>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-agenda-ajustes.png" alt="Ajustes de la agenda" loading="lazy"></div><figcaption>Agenda → Ajustes.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- AGENDA -->
+    <section class="chapter" id="agenda" aria-labelledby="h-agenda">
+      <div class="chapter-head">
+        <p class="eyebrow">3 · La agenda</p>
+        <h2 id="h-agenda">Las citas del día</h2>
+        <p>Las citas que reservan tus clientes aparecen solas, con un aviso y un sonido. La pantalla se actualiza sin que la recargues.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Ver y atender las citas</h3>
+          <ul class="points">
+            <li><b>Hoy</b> es la vista de entrada. Con las flechas vas al día anterior o al siguiente, o cambias a <b>Semana</b>.</li>
+            <li>Arriba tienes el resumen: citas, por atender, atendidas e ingresos.</li>
+            <li>En cada cita:
+              <span class="btn-name">Cobrar</span> abre la venta ya cargada.
+              <span class="btn-name">Atendida</span> la marca como hecha y suma el sello.
+              <span class="btn-name">No asistió</span> suma una inasistencia.
+              <span class="btn-name">Cancelar</span> libera el horario.
+              <span class="btn-name">WhatsApp</span> le escribe al cliente con el mensaje armado.
+            </li>
+          </ul>
+          <div class="tip"><b>¿Te equivocaste?</b>Toca <span class="btn-name">Deshacer</span> o <span class="btn-name">Reactivar</span>. La reactivación solo funciona si el horario sigue libre.</div>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-agenda.png" alt="Agenda del día con resumen y vistas día o semana" loading="lazy"></div><figcaption>La agenda de hoy.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Cargar una cita a mano</h3>
+          <p>Para el cliente que llama o pasa por el local.</p>
+          <ol class="steps">
+            <li><span>En Agenda toca <span class="btn-name">Nueva cita</span>.</span></li>
+            <li><span>Elige barbero, servicio, fecha y hora.</span></li>
+            <li><span>Escribe el nombre y el celular del cliente, y toca <span class="btn-name">Crear cita</span>.</span></li>
+          </ol>
+          <p>Puedes cargarla fuera del horario de atención, pero nunca a la misma hora que otra cita del mismo barbero: el sistema no te deja.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-agenda-nueva.png" alt="Formulario para crear una cita a mano" loading="lazy"></div><figcaption>Nueva cita.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- CAJA -->
+    <section class="chapter" id="caja" aria-labelledby="h-caja">
+      <div class="chapter-head">
+        <p class="eyebrow">4 · Cobrar y caja</p>
+        <h2 id="h-caja">Cobrar, gastos y cierre</h2>
+        <p>Solo tú, el dueño, cobras. Cada venta queda registrada con su forma de pago y su comprobante.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Hacer una venta</h3>
+          <ol class="steps">
+            <li><span>Desde la cita toca <span class="btn-name">Cobrar</span>, o entra a <b>Caja → Nueva venta</b>.</span></li>
+            <li><span>Busca al cliente por nombre o celular, o escribe solo el nombre si es de paso.</span></li>
+            <li><span>Agrega servicios y productos. Elige quién lo atendió: así se calcula su comisión.</span></li>
+            <li><span>Si hay <b>descuento</b>, escríbelo con el motivo. Si el cliente tiene el premio de la tarjeta, marca <b>Canjear el premio</b>.</span></li>
+            <li><span>Elige la forma de pago: <b>efectivo, transferencia, tarjeta o Mercado Pago</b>. Puedes <b>dividir el pago</b> en dos. Con efectivo, escribe con cuánto paga y te dice el vuelto.</span></li>
+            <li><span>Toca <span class="btn-name">Cobrar</span>. Aparece el comprobante para imprimir en la térmica de 58 u 80 mm.</span></li>
+          </ol>
+          <div class="tip"><b>¿Cobraste mal?</b>Abre la venta en Caja y toca <span class="btn-name">Anular venta</span>. Los productos vuelven al stock.</div>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-caja-nueva.png" alt="Pantalla de nueva venta con cliente, productos, descuento y formas de pago" loading="lazy"></div><figcaption>Caja → Nueva venta.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>La caja del día</h3>
+          <p>En <b>Caja</b> ves el total vendido hoy y cuánto entró por cada forma de pago, con la lista de ventas. Para ver otro día, cambia la fecha y toca <span class="btn-name">Ver</span>.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-caja.png" alt="Resumen de la caja del día por forma de pago" loading="lazy"></div><figcaption>Caja: lo vendido hoy.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Registrar un gasto</h3>
+          <ol class="steps">
+            <li><span>Entra a <b>Caja → Gastos</b>.</span></li>
+            <li><span>Pon la fecha, el monto, la categoría (alquiler, insumos, sueldos…) y con qué lo pagaste.</span></li>
+            <li><span>Si quieres, saca una foto del recibo. Toca <span class="btn-name">Registrar gasto</span>.</span></li>
+          </ol>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-gastos.png" alt="Formulario de gastos" loading="lazy"></div><figcaption>Caja → Gastos.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Cerrar la caja</h3>
+          <ol class="steps">
+            <li><span>Al final del día entra a <b>Caja → Cierre de caja</b>.</span></li>
+            <li><span>Escribe con cuánto efectivo abriste (el cambio).</span></li>
+            <li><span>Cuenta el efectivo y escríbelo en <b>Efectivo que contaste</b>.</span></li>
+            <li><span>CortApp te dice cuánto <b>debería haber</b> y si <b>sobra o falta</b>. Toca <span class="btn-name">Cerrar caja</span>.</span></li>
+          </ol>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-caja-cierre.png" alt="Cierre de caja con efectivo esperado y diferencia" loading="lazy"></div><figcaption>Caja → Cierre de caja.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="chapter" id="clientes" aria-labelledby="h-clientes">
+      <div class="chapter-head">
+        <p class="eyebrow">5 · Clientes</p>
+        <h2 id="h-clientes">Clientes y tarjeta de sellos</h2>
+        <p>Todos los que reservan o se registran quedan en <b>Clientes</b>, con su historial. Los sellos los manejas tú: el cliente solo los mira.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Buscar un cliente</h3>
+          <ul class="points">
+            <li>Busca por <b>nombre, usuario o celular</b>.</li>
+            <li>Arriba aparecen los que <b>pidieron cambio de contraseña</b>.</li>
+            <li>Cada cliente muestra sus sellos y si tiene inasistencias.</li>
+          </ul>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-clientes.png" alt="Lista de clientes con buscador" loading="lazy"></div><figcaption>Clientes.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>La ficha del cliente</h3>
+          <ul class="points">
+            <li><b>Visitas, cuánto gastó e inasistencias.</b></li>
+            <li><b>Sellos:</b> cada cita marcada como Atendida suma uno sola. Si vino sin cita, toca <span class="btn-name">Sumar sello</span>. Cuando completa la tarjeta, toca <span class="btn-name">Canjear premio</span>.</li>
+            <li><b>Cuenta:</b> ves su <b>usuario</b> y su contraseña, que es <b>su celular</b>. Si la olvidó, se la dices o le pones una nueva.</li>
+            <li><b>Borrar inasistencias</b> si quieres que vuelva a reservar en línea.</li>
+          </ul>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-cliente-ficha.png" alt="Ficha de un cliente con sellos, cuenta y citas" loading="lazy"></div><figcaption>Ficha del cliente.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Configurar la tarjeta de sellos</h3>
+          <ol class="steps">
+            <li><span>En <b>Clientes</b> toca <span class="btn-name">Tarjeta de sellos</span>.</span></li>
+            <li><span>Elige <b>cuántos sellos</b> hacen falta y escribe el <b>premio</b>, por ejemplo «Corte gratis» o «20 % de descuento».</span></li>
+          </ol>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-fidelizacion.png" alt="Configuración de la tarjeta de sellos" loading="lazy"></div><figcaption>Tarjeta de sellos.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- TIENDA -->
+    <section class="chapter" id="tienda" aria-labelledby="h-tienda">
+      <div class="chapter-head">
+        <p class="eyebrow">6 · La tienda</p>
+        <h2 id="h-tienda">Vender productos</h2>
+        <p>Tu página abre con la tienda. El cliente arma el carrito y te manda el pedido por WhatsApp. El pedido también queda guardado en el panel.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Cargar un producto</h3>
+          <ol class="steps">
+            <li><span>Entra a <b>Tienda</b> y toca <span class="btn-name">Nuevo producto</span>.</span></li>
+            <li><span>Nombre, descripción, precio y hasta <b>6 fotos</b>. La primera es la principal y las flechas cambian el orden.</span></li>
+            <li><span>Marca <b>Destacado</b> para que salga primero. Si quieres llevar el stock, actívalo y pon las unidades: se descuentan solas.</span></li>
+          </ol>
+          <div class="tip"><b>¿Se agotó?</b>En la lista de productos apaga el interruptor <b>Disponible</b>. En la tienda aparece «Agotado».</div>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-tienda-nuevo.png" alt="Formulario de nuevo producto con fotos y stock" loading="lazy"></div><figcaption>Tienda → Nuevo producto.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Categorías</h3>
+          <p>En <b>Tienda → Categorías</b> creas grupos como «Máquinas», «Cuchillas» o «Capas». Con <b>una sola</b> categoría el cliente ve los productos directo. Con <b>varias</b>, primero elige la categoría.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-tienda-categorias.png" alt="Gestor de categorías de la tienda" loading="lazy"></div><figcaption>Tienda → Categorías.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Atender un pedido</h3>
+          <ol class="steps">
+            <li><span>Te llega el aviso «Nuevo pedido» y el mensaje por WhatsApp.</span></li>
+            <li><span>En <b>Tienda → Pedidos</b> ábrelo. Con <span class="btn-name">Escribir al cliente</span> coordinas la entrega.</span></li>
+            <li><span>Cuando te pague, toca <span class="btn-name">Cobrar pedido</span>: pasa a la caja y queda entregado.</span></li>
+          </ol>
+          <p>Si se cancela, márcalo como <b>Cancelado</b> y las unidades vuelven al stock.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-tienda-pedidos.png" alt="Lista de pedidos de la tienda" loading="lazy"></div><figcaption>Tienda → Pedidos.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- MI PÁGINA -->
+    <section class="chapter" id="pagina" aria-labelledby="h-pagina">
+      <div class="chapter-head">
+        <p class="eyebrow">7 · Mi página</p>
+        <h2 id="h-pagina">Avisos, galería y compartir</h2>
+        <p>Lo que cambias acá se ve en tu página en menos de un minuto.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Publicar un aviso o promoción</h3>
+          <ol class="steps">
+            <li><span>Entra a <b>Mi página</b>.</span></li>
+            <li><span>Escribe el título y el texto, y elige el tipo. <b>Importante</b> sale arriba de todo, como banner.</span></li>
+            <li><span>Pon desde y hasta cuándo. Al vencer, desaparece solo.</span></li>
+          </ol>
+          <p>En la pestaña <b>Galería</b> subes fotos de tus trabajos y del local. En <b>Reglas y datos</b> editas las reglas de la barbería.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-pagina.png" alt="Mi página con Cerrar hoy y nuevo aviso" loading="lazy"></div><figcaption>Mi página → Avisos.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Compartir tu página y el QR</h3>
+          <ul class="points">
+            <li><span class="btn-name">Copiar enlace</span> o <span class="btn-name">Compartir por WhatsApp</span>.</li>
+            <li><span class="btn-name">Descargar QR</span> guarda una imagen con el código: al escanearlo con la cámara se abre tu página.</li>
+            <li><span class="btn-name">Cartel para imprimir</span> arma una hoja A4 con tu logo y el QR, que dice «Escanea y agenda tu corte».</li>
+          </ul>
+          <div class="tip"><b>Ideas</b>Pon el enlace en la biografía de Instagram y TikTok, en tu estado de WhatsApp y en Google Maps. Pega el cartel en el espejo o la caja.</div>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-pagina-compartir.png" alt="Compartir enlace, código QR y vista previa" loading="lazy"></div><figcaption>Mi página → Compartir y QR.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- INFORMES -->
+    <section class="chapter" id="informes" aria-labelledby="h-informes">
+      <div class="chapter-head">
+        <p class="eyebrow">8 · Informes</p>
+        <h2 id="h-informes">Cuánto ganaste</h2>
+        <p>Para saber cómo va el negocio y pasarle los números a tu contador.</p>
+      </div>
+      <div class="task">
+        <div class="text">
+          <h3>Leer los informes</h3>
+          <ol class="steps">
+            <li><span>Entra a <b>Informes</b> y elige el período: hoy, esta semana, este mes, el mes anterior o fechas a elección.</span></li>
+            <li><span>Arriba: <b>ventas, gastos, comisiones y ganancia</b>.</span></li>
+            <li><span>Más abajo: cómo te pagaron, cuánto vendió y cuánto cobra de comisión cada barbero, y los servicios y productos más vendidos.</span></li>
+            <li><span>Toca <span class="btn-name">Descargar Excel</span> para guardar todo en una planilla.</span></li>
+          </ol>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/panel-informes.png" alt="Informes con ventas, gastos, comisiones y ganancia" loading="lazy"></div><figcaption>Informes.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- LO QUE VEN -->
+    <section class="chapter" id="lo-que-ven" aria-labelledby="h-ven">
+      <div class="chapter-head">
+        <p class="eyebrow">9 · Tu cliente</p>
+        <h2 id="h-ven">Lo que ve tu cliente</h2>
+        <p>Así se ve tu página en el celular de tus clientes. No necesitan registrarse para reservar ni para comprar.</p>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>La tienda (tu portada)</h3>
+          <p>Tu página abre con tu logo, los botones rápidos y un banner grande <b>«Agenda tu corte»</b>. Debajo están los productos. La barra de abajo siempre ofrece agendar y, si eligió algo, el carrito.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/pub-tienda.png" alt="Portada pública: tienda con banner para agendar" loading="lazy"></div><figcaption>Tu página: la tienda.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Agendar cita</h3>
+          <p>En la pantalla de agendar está el banner <b>«Visita nuestra tienda»</b> y la reserva en cuatro pasos: <b>servicio, barbero, día y hora, y sus datos</b>. El turno queda separado al instante y el cliente recibe un enlace para verlo, reprogramarlo o cancelarlo dentro del tiempo límite.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/pub-reserva.png" alt="Pantalla de agendar con los servicios y sus fotos" loading="lazy"></div><figcaption>Agendar: los cuatro pasos.</figcaption></figure>
+      </div>
+
+      <div class="task">
+        <div class="text">
+          <h3>Crear su cuenta</h3>
+          <p>Con cuenta, el cliente reserva más rápido y ve sus citas y su tarjeta de sellos. Elige un usuario: si ya existe, CortApp le sugiere otros. Su <b>contraseña es su celular</b> y no la puede cambiar: si la necesita, te la pide desde su cuenta.</p>
+        </div>
+        <figure class="phone"><div class="frame"><img src="img/pub-registro.png" alt="Formulario de registro del cliente" loading="lazy"></div><figcaption>Registro de clientes.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- AYUDA -->
+    <section class="chapter" id="ayuda" aria-labelledby="h-ayuda">
+      <div class="chapter-head">
+        <p class="eyebrow">10 · Ayuda</p>
+        <h2 id="h-ayuda">Si algo no funciona</h2>
+      </div>
+      <div class="faqs">
+        <details class="faq">
+          <summary>Mi página dice «La reserva en línea abrirá muy pronto»</summary>
+          <p>Falta al menos un barbero (o activar «Yo también atiendo») o el horario de atención en Mi sede.</p>
+        </details>
+        <details class="faq">
+          <summary>El cliente no encuentra horas para reservar</summary>
+          <p>Revisa en Agenda → Ajustes cuántos días adelante se puede reservar y la anticipación mínima. Mira también si ese día está bloqueado o si tocaste «Cerrar hoy».</p>
+        </details>
+        <details class="faq">
+          <summary>Un cliente olvidó su contraseña o su usuario</summary>
+          <p>Búscalo en Clientes. En su ficha ves el usuario. Si su contraseña es el celular, se lo dices; si no, toca «Restablecer a su celular» o ponle una nueva.</p>
+        </details>
+        <details class="faq">
+          <summary>No me llegan los avisos al celular</summary>
+          <p>Abre CortApp desde el ícono de inicio, entra a Agenda y vuelve a tocar «Activar avisos en este dispositivo». Revisa que el permiso de notificaciones esté en «Permitir» y que no esté activo «No molestar».</p>
+        </details>
+        <details class="faq">
+          <summary>El comprobante sale cortado en la impresora</summary>
+          <p>Antes de imprimir, elige el ancho de tu papel: 58 mm o 80 mm. CortApp lo recuerda para la próxima.</p>
+        </details>
+        <details class="faq">
+          <summary>No veo Caja, Tienda, Informes o la Galería en el menú</summary>
+          <p>Son módulos que se activan aparte. En Módulos ves cuáles tienes. Para activar otro, escríbele a NovaStudio.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Manual de CortApp para stilo.24k · noviembre de 2026</span>
+    <span>Desarrollado por NovaStudio</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll("button.copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      var text = el.textContent;
+      var done = function () {
+        btn.textContent = "Copiado";
+        setTimeout(function () { btn.textContent = "Copiar"; }, 2000);
+      };
+      var select = function () {
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = "Seleccionado";
+      };
+      try {
+        navigator.clipboard.writeText(text).then(done, select);
+      } catch (e) {
+        select();
+      }
+    });
+  });
+</script>

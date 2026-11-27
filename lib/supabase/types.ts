@@ -410,6 +410,12 @@ export type CashClosing = {
   created_at: string;
 };
 
+export type SlugAlias = {
+  alias: string;
+  organization_id: string;
+  created_at: string;
+};
+
 export type PushSubscriptionRow = {
   id: string;
   user_id: string;
@@ -508,6 +514,7 @@ export type Database = {
       sale_payments: Table<SalePayment, Omit<SalePayment, "id"> & Partial<SalePayment>>;
       expenses: Table<Expense, Pick<Expense, "organization_id" | "spent_on" | "category" | "amount"> & Partial<Expense>>;
       cash_closings: Table<CashClosing, Pick<CashClosing, "organization_id" | "closed_on" | "expected_cash" | "counted_cash" | "difference"> & Partial<CashClosing>>;
+      slug_aliases: Table<SlugAlias, Pick<SlugAlias, "alias" | "organization_id"> & Partial<SlugAlias>>;
       push_subscriptions: Table<
         PushSubscriptionRow,
         Pick<PushSubscriptionRow, "user_id" | "endpoint" | "p256dh" | "auth"> & Partial<PushSubscriptionRow>

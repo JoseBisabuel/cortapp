@@ -6,6 +6,13 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED_PREFIXES = ["/dashboard", "/superadmin"];
 
 export async function updateSession(request: NextRequest) {
+  // Dirección completa para que las páginas puedan redirigir de un enlace
+  // anterior de una barbería al oficial, conservando el resto.
+  try {
+    request.headers.set("x-cortapp-path", request.nextUrl.pathname + request.nextUrl.search);
+  } catch {
+    /* sin ese dato, la redirección lleva a la portada */
+  }
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

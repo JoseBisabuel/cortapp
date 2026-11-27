@@ -6,6 +6,7 @@ import {
   rateLimitRetryAfter,
   resetRateLimit,
 } from "@/lib/rate-limit";
+import { resolveSlugAlias } from "@/lib/slug-alias";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeMobile } from "@/lib/phone";
@@ -71,11 +72,12 @@ export async function POST(request: Request) {
   // usuario puede repetirse entre barberías.
   let linkOrg: { id: string; is_active: boolean } | null = null;
   if (slug) {
-    const { data: org } = await admin
-      .from("organizations")
-      .select("id, is_active")
-      .eq("slug", slug)
-      .maybeSingle();
+    let { data: org } = await admin.from("organizations").select("id, is_active").eq("slug", slug).maybeSingle();
+    if (!org) {
+      // Enlace anterior de una barbería que cambió el suyo.
+      const canonical = await resolveSlugAlias(slug);
+      if (canonical) ({ data: org } = await admin.from("organizations").select("id, is_active").eq("slug", canonical).maybeSingle());
+    }
     if (!org) {
       return NextResponse.json({ error: "No encontramos esa barbería." }, { status: 404 });
     }

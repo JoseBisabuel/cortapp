@@ -1,4 +1,4 @@
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getPublicOrganization } from "@/lib/public-data";
 import { LoginForm } from "@/components/login-form";
 
 // El personal entra solo con usuario y contraseña (el sistema sabe de qué
@@ -11,14 +11,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const slug = (first(params.barberia) ?? "").toLowerCase();
   let barberia: { name: string; slug: string; logoUrl: string | null } | null = null;
   if (slug && /^[a-z0-9-]{2,60}$/.test(slug)) {
-    const admin = createAdminClient();
-    const { data } = await admin
-      .from("organizations")
-      .select("name, slug, logo_url")
-      .eq("slug", slug)
-      .eq("is_active", true)
-      .maybeSingle();
-    if (data) barberia = { name: data.name, slug: data.slug, logoUrl: data.logo_url };
+    // Entiende también los enlaces anteriores de una barbería que cambió el suyo.
+    const data = await getPublicOrganization(slug);
+    if (data && data.is_active) barberia = { name: data.name, slug: data.slug, logoUrl: data.logo_url };
   }
 
   return (

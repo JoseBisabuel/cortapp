@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { friendlyDbError } from "@/lib/db-errors";
 import { createUserWithProfile } from "@/lib/users";
 import {
+  changeSlugSchema,
   createOrganizationSchema,
   planSchema,
   resetPasswordSchema,
@@ -280,4 +281,60 @@ export async function deleteOrganization(
   });
   revalidatePath("/superadmin");
   redirect("/superadmin");
+}
+
+/**
+ * Cambia el enlace público de una barbería. El enlace anterior (y las
+ * variantes que se indiquen) quedan como alias y llevan al nuevo: no se rompen
+ * enlaces compartidos, QR impresos ni páginas instaladas en el celular.
+ */
+export async function changeOrganizationSlug(
+  organizationId: string,
+  _prev: ActionResult,
+  formData: FormData
+): Promise<ActionResult> {
+  const actor = await requireRole("super_admin");
+  const parsed = changeSlugSchema.safeParse({ slug: formData.get("slug") ?? "", aliases: formData.get("aliases") ?? "" });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  const { slug: newSlug, aliases } = parsed.data;
+
+  const admin = createAdminClient();
+  const { data: org } = await admin.from("organizations").select("id, slug, name").eq("id", organizationId).maybeSingle();
+  if (!org) return { error: "Barbería no encontrada" };
+  if (org.slug === newSlug) return { error: "Ese ya es el enlace actual" };
+
+  // Ningún enlace puede ser de otra barbería (ni oficial ni como alias).
+  const wanted = [newSlug, ...aliases];
+  const [{ data: usedSlugs }, { data: usedAliases }] = await Promise.all([
+    admin.from("organizations").select("slug").in("slug", wanted).neq("id", organizationId),
+    admin.from("slug_aliases").select("alias").in("alias", wanted).neq("organization_id", organizationId),
+  ]);
+  const taken = [...(usedSlugs ?? []).map((o) => o.slug), ...(usedAliases ?? []).map((a) => a.alias)];
+  if (taken.length > 0) return { error: `Ya lo usa otra barbería: ${taken.join(", ")}` };
+
+  // Si vuelve a un enlace que tenía como alias, deja de ser alias.
+  await admin.from("slug_aliases").delete().eq("organization_id", organizationId).in("alias", [newSlug]);
+  const { error } = await admin.from("organizations").update({ slug: newSlug }).eq("id", organizationId);
+  if (error) return { error: friendlyDbError(error, "changeOrganizationSlug", "No se pudo cambiar el enlace") };
+
+  const { error: aliasError } = await admin
+    .from("slug_aliases")
+    .upsert([org.slug, ...aliases].map((alias) => ({ alias, organization_id: organizationId })), { onConflict: "alias" });
+  if (aliasError) {
+    // Se deshace el cambio: sin el alias, el enlace anterior dejaría de funcionar.
+    await admin.from("organizations").update({ slug: org.slug }).eq("id", organizationId);
+    return { error: friendlyDbError(aliasError, "changeOrganizationSlug:alias", "No se pudo guardar el enlace anterior; no se hizo el cambio") };
+  }
+
+  await logActivity(actor, {
+    action: "Cambió el enlace de una barbería",
+    entity: "organizacion",
+    entityId: organizationId,
+    details: `/${org.slug} → /${newSlug}`,
+    organizationId,
+  });
+  revalidatePath(`/superadmin/organizaciones/${organizationId}`);
+  revalidatePath("/superadmin");
+  revalidatePath("/[slug]", "layout");
+  return { ok: true };
 }

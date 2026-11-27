@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { getPublicOrganization } from "@/lib/public-data";
+import { resolveSlugAlias } from "@/lib/slug-alias";
+import { replaceSlugInPath } from "@/lib/slug-path";
 import { CartProvider } from "@/components/tienda/cart";
 
 /** Cada barbería tiene su propio "Agregar a pantalla de inicio". */
@@ -18,5 +22,15 @@ export async function generateMetadata({ params }: LayoutProps<"/[slug]">): Prom
 /** Todas las páginas públicas de una barbería comparten su carrito. */
 export default async function PublicBarberiaLayout({ children, params }: LayoutProps<"/[slug]">) {
   const { slug } = await params;
-  return <CartProvider slug={slug.toLowerCase()}>{children}</CartProvider>;
+  const lower = slug.toLowerCase();
+
+  // Enlace anterior o variante (la barbería cambió su enlace): se lleva al
+  // oficial, conservando la página (/agendar, la cita, el carrito...).
+  const canonical = await resolveSlugAlias(lower);
+  if (canonical) {
+    const path = (await headers()).get("x-cortapp-path") ?? `/${lower}`;
+    redirect(replaceSlugInPath(path, lower, canonical));
+  }
+
+  return <CartProvider slug={lower}>{children}</CartProvider>;
 }

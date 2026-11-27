@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarCheck, MessageCircle, Navigation, Phone, Scissors, ShoppingBag, UserRound } from "lucide-react";
+import { CalendarCheck, MessageCircle, Navigation, Phone, Scissors, ShoppingBag, Store, UserRound } from "lucide-react";
 
+import { getBrands } from "@/lib/brands";
 import { formatMinutesOfDay, WEEKDAYS } from "@/lib/dates";
 import type { PublicProfile } from "@/lib/public-profile";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -132,6 +133,12 @@ export function QuickActions({ p, screen }: { p: PublicProfile; screen: "tienda"
         <Link href={`/login?barberia=${org.slug}`} className="pub-btn">
           <UserRound className="h-4 w-4" aria-hidden="true" />
           Ingresar o crear cuenta
+        </Link>
+      )}
+      {getBrands(org.id).length > 0 && (
+        <Link href={`/${org.slug}/marcas`} className="pub-btn">
+          <Store className="h-4 w-4" aria-hidden="true" />
+          Nuestras marcas
         </Link>
       )}
     </nav>

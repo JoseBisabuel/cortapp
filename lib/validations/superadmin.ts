@@ -40,3 +40,30 @@ export const resetPasswordSchema = z.object({
   userId: z.string().uuid(),
   password: passwordSchema,
 });
+
+/** Cambio de enlace de una barbería: el nuevo y, opcionalmente, variantes que también deben funcionar. */
+export const changeSlugSchema = z
+  .object({
+    slug: slugSchema,
+    aliases: z.string().max(400).default(""),
+  })
+  .transform((v, ctx) => {
+    const extra = v.aliases
+      .split(/[\s,;]+/)
+      .map((a) => a.trim().toLowerCase())
+      .filter(Boolean);
+    const parsed: string[] = [];
+    for (const alias of new Set(extra)) {
+      const result = slugSchema.safeParse(alias);
+      if (!result.success) {
+        ctx.addIssue({ code: "custom", message: `La variante «${alias}»: ${result.error.issues[0]?.message ?? "no es válida"}`, path: ["aliases"] });
+        return z.NEVER;
+      }
+      if (result.data !== v.slug) parsed.push(result.data);
+    }
+    if (parsed.length > 8) {
+      ctx.addIssue({ code: "custom", message: "Máximo 8 variantes", path: ["aliases"] });
+      return z.NEVER;
+    }
+    return { slug: v.slug, aliases: parsed };
+  });

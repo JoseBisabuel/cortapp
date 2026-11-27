@@ -5,7 +5,7 @@
 **Cliente en Argentina.** Hora de Buenos Aires (UTC-3), celulares +54 9, pesos argentinos y Ley 25.326 de datos personales.
 **Decisiones del 26-nov:** cada barbería tiene UNA sola sede y un solo administrador (el dueño). El personal entra solo con usuario y contraseña, sin elegir barbería, como en Stockia y ComandNet. Tienda virtual como módulo que activa el super admin.
 
-Estado del código: compila (`npm run build`), pasa `npm run lint` y las 44 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 016 ejecutados. Desplegado en https://cortapp-phi.vercel.app Fases 1 a 5 subidas (commit d01eadf). Fases 1 a 7 subidas (commit eb8e6de). La separación tienda / agendar está en la computadora, sin subir.
+Estado del código: compila (`npm run build`), pasa `npm run lint` y las 46 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 019 ejecutados. Desplegado en https://cortapp-phi.vercel.app (repo JoseBisabuel/cortapp). Fases 1 a 7 hechas; falta la Fase 8 (calidad). Ver README.md para el panorama completo.
 
 ---
 
@@ -14,16 +14,18 @@ Estado del código: compila (`npm run build`), pasa `npm run lint` y las 44 prue
 - [x] Proyecto en Supabase, `.env.local`, SQL 001 a 014, super admin creado (`novastudio`), primera versión en Vercel.
 - [x] `sql/015_agenda_panel.sql` ejecutado.
 - [x] `sql/016_clientes_fidelizacion.sql` ejecutado.
-- [ ] **Ejecutar `sql/017_contenido.sql`** y luego **`sql/018_negocio.sql`** ANTES de subir las Fases 6 y 7.
+- [x] SQL 017 y 018 ejecutados.
+- [x] `sql/019_enlaces_anteriores.sql` ejecutado.
+- [ ] **Después de subir:** en `/superadmin` → la barbería → **Enlace público**: enlace nuevo `matimedinaestilista` y, en «otras formas de escribirlo», `mati-medina-estilista, mati-medina, matimedina`. El anterior (`stilo24k`) queda solo. Luego, en Mi barbería, cambiar el **Nombre** a «Mati Medina | Estilista».
 - [ ] Activar en `/superadmin` los módulos **Inventario y ventas** (Caja) y **Gastos e informes** si los vas a usar.
 - [ ] Activar en `/superadmin` los módulos **Noticias y avisos** y **Galería** para la barbería (si los quieres usar).
-- [ ] **Agregar en Vercel las llaves de los avisos** (*Settings → Environment Variables*), copiándolas de tu `.env.local`: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. Después, **Redeploy**.
+- [x] Llaves de los avisos (`NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`) agregadas en Vercel.
 - [ ] **Configurar CortApp en la pantalla de inicio del celular** (dueño y barberos) y **activar los avisos**: pasos en `docs/manual-pwa.md`. Resumen:
   - Android (Chrome): abrir `https://cortapp-phi.vercel.app/login` → menú ⋮ → **Instalar app**.
   - iPhone (Safari, iOS 16.4+): abrir la dirección → **Compartir** → **Agregar a pantalla de inicio**, y abrir siempre desde ese ícono.
   - Luego: **Agenda** → **Activar avisos en este dispositivo** → **Permitir**. Repetirlo en cada celular.
   - A los clientes se les puede enseñar lo mismo con la página de la barbería (`/<enlace>`): su ícono abre directo la barbería.
-- [ ] **Activar el módulo "Tienda virtual"** para la barbería desde `/superadmin` → la barbería → Módulos.
+- [x] Módulos Tienda virtual y Caja activos en la barbería de prueba.
 - [ ] Probar la tienda (sección 3).
 - [ ] Apagar el registro público de Supabase: *Authentication → Sign In / Providers →* desactivar **"Allow new users to sign up"**.
 - [ ] (Opcional) Captcha: llaves gratis de Cloudflare Turnstile en `.env.local` (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`).
@@ -68,7 +70,14 @@ Más adelante:
   - "Hacer pedido por WhatsApp": el pedido se guarda en la base y abre WhatsApp con el detalle y el total. Los precios y el stock los valida la base de datos, no el navegador.
 - Preparada para pago en línea (Mercado Pago): cada pedido ya guarda su estado de pago.
 
-### Pantallas públicas separadas (nuevo, sin subir todavía)
+### Enlace nuevo y «Nuestras marcas» (nuevo, sin subir todavía)
+- **Nombre:** «Mati Medina | Estilista» (se cambia en Mi barbería). **Enlace oficial:** `/matimedinaestilista` (se cambia en `/superadmin`). Llevan a la misma página: `/stilo24k` (el anterior), `/mati-medina-estilista`, `/mati-medina` y `/matimedina`. Se conserva la página y los datos (`/stilo24k/agendar` → `/matimedinaestilista/agendar`), también en citas ya enviadas, el login de clientes y la página instalada en el celular.
+- `/superadmin` → la barbería → **Enlace público**: cambia el enlace de cualquier barbería (el anterior queda como alias) y permite agregar otras formas de escribirlo.
+- **Nuestras marcas** (`/<enlace>/marcas`, botón junto a «Ingresar o crear cuenta»): pantalla aparte con dos tarjetas, grabación del perfil de Instagram completo en bucle (sin sonido, con reproducción automática; quieto si el celular pide menos movimiento) y «Conoce más» a Instagram: @matimedina.estilista y @stilo.24k. Contenido fijo en `lib/brands.ts`, sin edición desde el panel.
+- Los videos son grabaciones de pantalla de Instagram, con la barra de estado recortada; van y vuelven para que el bucle no dé un salto. Están en `public/marcas/`.
+- **El dominio no cambia** (`cortapp-phi.vercel.app`): el enlace de cada barbería se cambia desde las organizaciones, sin tocar Vercel.
+
+### Pantallas públicas separadas (subida)
 - `/<enlace>` es la **tienda** (portada), con un banner grande «Agenda tu corte» y la barra de abajo para agendar.
 - `/<enlace>/agendar` es la **reserva**, con el banner «Visita nuestra tienda», el equipo, horarios y ubicación.
 - Si la barbería no tiene tienda, la portada es directamente la de agendar. La dirección vieja `/<enlace>/tienda` lleva a la portada.
