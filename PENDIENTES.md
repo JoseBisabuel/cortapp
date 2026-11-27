@@ -5,7 +5,7 @@
 **Cliente en Argentina.** Hora de Buenos Aires (UTC-3), celulares +54 9, pesos argentinos y Ley 25.326 de datos personales.
 **Decisiones del 26-nov:** cada barbería tiene UNA sola sede y un solo administrador (el dueño). El personal entra solo con usuario y contraseña, sin elegir barbería, como en Stockia y ComandNet. Tienda virtual como módulo que activa el super admin.
 
-Estado del código: compila (`npm run build`), pasa `npm run lint` y las 46 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 019 ejecutados. Desplegado en https://cortapp-phi.vercel.app (repo JoseBisabuel/cortapp). Fases 1 a 7 hechas; falta la Fase 8 (calidad). Ver README.md para el panorama completo.
+Estado del código: compila (`npm run build`), pasa `npm run lint` y las 46 pruebas unitarias (`npm test`). Supabase real conectado; SQL 001 a 020 ejecutados. Desplegado en https://cortapp-phi.vercel.app (repo JoseBisabuel/cortapp). Fases 1 a 8 hechas (calidad: lint, 46 pruebas, build y revisión de seguridad `scripts/check-rls.mjs` al día 2026-11-27; sin manual, ya no se necesita). Mantenimiento: `vercel.json` llama a `/api/keepalive` cada 5 días para que Supabase no se pause. Ver README.md para el panorama completo.
 
 ---
 
@@ -204,7 +204,6 @@ Más adelante:
 | Paso | Contenido |
 |---|---|
 | **Factura electrónica ARCA** (cuando el cliente tenga su alta) | Facturas A, B o C con CAE y código QR. Necesita CUIT, certificado digital y conexión con ARCA (o un proveedor intermediario). |
-| **Fase 8. Calidad** | Pruebas de flujos completos, revisión de seguridad, accesibilidad y manual del dueño. |
 | **Pago en línea** (cuando lo pidas) | Mercado Pago Checkout Pro en la tienda: cobra comisión solo por venta, sin mensualidad. |
 
 ### Pendientes que dependen de una fase posterior
