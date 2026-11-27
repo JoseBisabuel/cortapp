@@ -36,7 +36,7 @@ export default async function TiendaPage({ searchParams }: PageProps<"/dashboard
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-brand-ink">Tienda</h1>
-          <p className="text-sm text-brand-muted">Tus productos aparecen en tu página pública con carrito y pedido por WhatsApp.</p>
+          <p className="text-sm text-brand-muted">Tus productos aparecen en tu página pública con carrito y pedido por WhatsApp.{org?.max_productos != null && ` Tu plan permite ${org.max_productos} producto(s).`}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {org && (
@@ -47,12 +47,14 @@ export default async function TiendaPage({ searchParams }: PageProps<"/dashboard
               </Link>
             </Button>
           )}
-          <Button asChild>
-            <Link href="/dashboard/tienda/nuevo">
-              <Plus aria-hidden="true" />
-              Nuevo producto
-            </Link>
-          </Button>
+          {(org?.max_productos == null || (products ?? []).length < org.max_productos) && (
+            <Button asChild>
+              <Link href="/dashboard/tienda/nuevo">
+                <Plus aria-hidden="true" />
+                Nuevo producto
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 

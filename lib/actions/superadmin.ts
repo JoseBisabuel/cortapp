@@ -141,6 +141,8 @@ export async function updatePlan(
   const parsed = planSchema.safeParse({
     plan: formData.get("plan"),
     maxBarberos: formData.get("maxBarberos"),
+    maxServicios: formData.get("maxServicios") ?? "",
+    maxProductos: formData.get("maxProductos") ?? "",
     paymentStatus: formData.get("paymentStatus"),
     subscriptionEndsAt: formData.get("subscriptionEndsAt") ?? "",
   });
@@ -152,6 +154,8 @@ export async function updatePlan(
     .update({
       plan: parsed.data.plan,
       max_barberos: parsed.data.maxBarberos,
+      max_servicios: parsed.data.maxServicios,
+      max_productos: parsed.data.maxProductos,
       payment_status: parsed.data.paymentStatus,
       subscription_ends_at: parsed.data.subscriptionEndsAt,
     })
@@ -164,7 +168,7 @@ export async function updatePlan(
     action: "Actualizó plan y límites",
     entity: "organizacion",
     entityId: organizationId,
-    details: `${parsed.data.plan}: ${parsed.data.maxBarberos} barberos`,
+    details: `${parsed.data.plan}: ${parsed.data.maxBarberos} barberos, ${parsed.data.maxServicios ?? "sin límite"} servicios, ${parsed.data.maxProductos ?? "sin límite"} productos`,
     organizationId,
   });
   revalidatePath(`/superadmin/organizaciones/${organizationId}`);

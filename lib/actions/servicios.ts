@@ -53,6 +53,7 @@ export async function saveService(
     sort_order: parsed.data.sortOrder,
     is_active: parsed.data.isActive,
     photo_url: validImageUrl(formData.get("photoUrl"), profile.organization_id),
+    photo_url_2: validImageUrl(formData.get("photoUrl2"), profile.organization_id),
   };
 
   let id = serviceId;

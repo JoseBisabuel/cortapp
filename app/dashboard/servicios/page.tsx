@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
+import { getCurrentOrganization } from "@/lib/auth";
 import { formatMoney } from "@/lib/dates";
 import { manageableSedes, requireManager } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -14,13 +15,16 @@ export default async function ServiciosPage() {
   const profile = await requireManager();
   const supabase = await createClient();
 
-  const [sedes, { data: services }, { data: off }] = await Promise.all([
+  const [org, sedes, { data: services }, { data: off }] = await Promise.all([
+    getCurrentOrganization(profile.organization_id),
     manageableSedes(profile),
     supabase.from("services").select("*").order("sort_order").order("name"),
     supabase.from("service_sede_off").select("service_id, sede_id"),
   ]);
   const offSet = new Set((off ?? []).map((o) => `${o.service_id}:${o.sede_id}`));
   const isOwner = profile.role === "owner";
+  const maxServicios = org?.max_servicios ?? null;
+  const canCreate = maxServicios === null || (services ?? []).length < maxServicios;
 
   return (
     <div className="flex flex-col gap-6">
@@ -32,8 +36,11 @@ export default async function ServiciosPage() {
               ? "Crea tus servicios con precio y duración, y apaga los que no ofreces por ahora."
               : "Elige qué servicios se prestan en tu sede."}
           </p>
+          {maxServicios !== null && (
+            <p className="text-sm text-brand-muted">Tu plan permite {maxServicios} servicio(s).</p>
+          )}
         </div>
-        {isOwner && (
+        {isOwner && canCreate && (
           <Button asChild>
             <Link href="/dashboard/servicios/nuevo">
               <Plus aria-hidden="true" />
@@ -54,9 +61,9 @@ export default async function ServiciosPage() {
               <Card>
                 <CardContent className="flex flex-col gap-3 p-4">
                   <div className="flex items-center gap-3">
-                    {service.photo_url && (
-                      <Image src={service.photo_url} alt="" width={56} height={56} className="h-14 w-14 rounded-[var(--radius-brand-sm)] object-cover" />
-                    )}
+                    {[service.photo_url, service.photo_url_2].filter((u): u is string => Boolean(u)).map((url) => (
+                      <Image key={url} src={url} alt="" width={56} height={56} className="h-14 w-14 rounded-[var(--radius-brand-sm)] object-cover" />
+                    ))}
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-brand-ink">{service.name}</p>
                       <p className="text-sm text-brand-muted">

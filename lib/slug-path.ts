@@ -1,5 +1,5 @@
 /**
- * Cambia el primer tramo de una dirección ("/stilo24k/agendar?x=1") por otro
+ * Cambia el primer tramo de una dirección ("/mi-barberia/agendar?x=1") por otro
  * ("/matimedinaestilista/agendar?x=1"), conservando el resto. Pura: se puede
  * probar.
  */

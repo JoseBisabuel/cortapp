@@ -149,7 +149,7 @@ export async function saveProduct(
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const data = parsed.data;
 
-  // Solo fotos de la carpeta de esta barbería, sin repetir, máximo 6.
+  // Solo fotos de la carpeta de esta barbería, sin repetir, máximo 2.
   const photos = [
     ...new Set(
       formData
@@ -157,7 +157,7 @@ export async function saveProduct(
         .map((value) => validImageUrl(value, profile.organization_id))
         .filter((url): url is string => Boolean(url))
     ),
-  ].slice(0, 6);
+  ].slice(0, 2);
 
   const supabase = await createClient();
 

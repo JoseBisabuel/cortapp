@@ -27,6 +27,18 @@ export const createOrganizationSchema = z.object({
 export const planSchema = z.object({
   plan: z.string().trim().min(1, "El plan es obligatorio").max(40),
   maxBarberos: z.coerce.number().int().min(0).max(100),
+  maxServicios: z
+    .string()
+    .trim()
+    .regex(/^\d{1,4}$/, "Máx. servicios: número entero o vacío")
+    .or(z.literal(""))
+    .transform((v) => (v === "" ? null : Number(v))),
+  maxProductos: z
+    .string()
+    .trim()
+    .regex(/^\d{1,5}$/, "Máx. productos: número entero o vacío")
+    .or(z.literal(""))
+    .transform((v) => (v === "" ? null : Number(v))),
   paymentStatus: z.enum(["al_dia", "pendiente", "vencido"]),
   subscriptionEndsAt: z
     .string()

@@ -86,6 +86,8 @@ export default async function OrganizationDetailPage({
             organizationId={org.id}
             plan={org.plan}
             maxBarberos={org.max_barberos}
+            maxServicios={org.max_servicios ?? null}
+            maxProductos={org.max_productos ?? null}
             paymentStatus={org.payment_status}
             subscriptionEndsAt={org.subscription_ends_at}
           />

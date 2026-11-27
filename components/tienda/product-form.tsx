@@ -94,7 +94,8 @@ export function ProductForm({ organizationId, categories, product }: ProductForm
       <MultiImageUploader
         name="photos"
         label="Fotos"
-        help="Hasta 6. La primera es la principal; usa las flechas para cambiar el orden."
+        max={2}
+        help="Hasta 2. La primera es la principal; usa las flechas para cambiar el orden."
         organizationId={organizationId}
         folder="productos"
         initialUrls={product?.photos ?? []}

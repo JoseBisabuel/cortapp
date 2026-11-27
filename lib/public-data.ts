@@ -63,6 +63,7 @@ export interface PublicService {
   price: number;
   duration_min: number;
   photo_url: string | null;
+  photo_url_2: string | null;
   /** Barberos que lo prestan; vacío = cualquiera de la sede. */
   barberoIds: string[];
 }
@@ -81,7 +82,7 @@ export async function getPublicServices(organizationId: string, sedeId: string):
   const [{ data: services }, { data: off }, { data: links }] = await Promise.all([
     admin
       .from("services")
-      .select("id, name, description, price, duration_min, photo_url")
+      .select("id, name, description, price, duration_min, photo_url, photo_url_2")
       .eq("organization_id", organizationId)
       .eq("is_active", true)
       .order("sort_order")

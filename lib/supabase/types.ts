@@ -24,6 +24,9 @@ export type Organization = {
   plan: string;
   max_barberos: number;
   max_sedes: number;
+  /** null = sin límite */
+  max_servicios: number | null;
+  max_productos: number | null;
   subscription_ends_at: string | null;
   payment_status: PaymentStatus;
   created_at: string;
@@ -93,6 +96,7 @@ export type Service = {
   price: number;
   duration_min: number;
   photo_url: string | null;
+  photo_url_2: string | null;
   is_active: boolean;
   sort_order: number;
   created_at: string;

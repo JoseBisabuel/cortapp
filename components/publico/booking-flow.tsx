@@ -199,8 +199,12 @@ export function BookingFlow({
                   onClick={() => chooseService(s)}
                   className="pub-chip flex w-full items-center gap-4 p-3 text-left"
                 >
-                  {s.photo_url ? (
-                    <Image src={s.photo_url} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+                  {s.photo_url || s.photo_url_2 ? (
+                    <span className="flex shrink-0 gap-1">
+                      {[s.photo_url, s.photo_url_2].filter((u): u is string => Boolean(u)).map((url) => (
+                        <Image key={url} src={url} alt="" width={64} height={64} className="h-16 w-16 rounded-xl object-cover" />
+                      ))}
+                    </span>
                   ) : (
                     <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-black/30">
                       <Scissors className="pub-accent h-6 w-6" aria-hidden="true" />

@@ -16,6 +16,7 @@ Estado del código: compila (`npm run build`), pasa `npm run lint` y las 46 prue
 - [x] `sql/016_clientes_fidelizacion.sql` ejecutado.
 - [x] SQL 017 y 018 ejecutados.
 - [x] `sql/019_enlaces_anteriores.sql` ejecutado.
+- [ ] **Ejecutar `sql/020_limites_servicios_productos.sql` en Supabase ANTES de subir el código** (límite de servicios y productos por barbería, se fija en /superadmin → Plan, límites y suscripción; vacío = sin límite; también agrega la 2.ª foto del servicio). Máx. 2 fotos por producto y por servicio.
 - [ ] **Después de subir:** en `/superadmin` → la barbería → **Enlace público**: enlace nuevo `matimedinaestilista` y, en «otras formas de escribirlo», `mati-medina-estilista, mati-medina, matimedina`. El anterior (`stilo24k`) queda solo. Luego, en Mi barbería, cambiar el **Nombre** a «Mati Medina | Estilista».
 - [ ] Activar en `/superadmin` los módulos **Inventario y ventas** (Caja) y **Gastos e informes** si los vas a usar.
 - [ ] Activar en `/superadmin` los módulos **Noticias y avisos** y **Galería** para la barbería (si los quieres usar).
@@ -71,7 +72,7 @@ Más adelante:
 - Preparada para pago en línea (Mercado Pago): cada pedido ya guarda su estado de pago.
 
 ### Enlace nuevo y «Nuestras marcas» (nuevo, sin subir todavía)
-- **Nombre:** «Mati Medina | Estilista» (se cambia en Mi barbería). **Enlace oficial:** `/matimedinaestilista` (se cambia en `/superadmin`). Llevan a la misma página: `/stilo24k` (el anterior), `/mati-medina-estilista`, `/mati-medina` y `/matimedina`. Se conserva la página y los datos (`/stilo24k/agendar` → `/matimedinaestilista/agendar`), también en citas ya enviadas, el login de clientes y la página instalada en el celular.
+- **Nombre:** «Mati Medina Estilista» (ya cambiado en la base de datos el 2026-11-27; antes decía stilo.24k). **Enlace oficial:** `/matimedinaestilista` (se cambia en `/superadmin`). Llevan a la misma página: `/stilo24k` (el anterior), `/mati-medina-estilista`, `/mati-medina` y `/matimedina`. Se conserva la página y los datos (`/stilo24k/agendar` → `/matimedinaestilista/agendar`), también en citas ya enviadas, el login de clientes y la página instalada en el celular.
 - `/superadmin` → la barbería → **Enlace público**: cambia el enlace de cualquier barbería (el anterior queda como alias) y permite agregar otras formas de escribirlo.
 - **Nuestras marcas** (`/<enlace>/marcas`, botón junto a «Ingresar o crear cuenta»): pantalla aparte con dos tarjetas, grabación del perfil de Instagram completo en bucle (sin sonido, con reproducción automática; quieto si el celular pide menos movimiento) y «Conoce más» a Instagram: @matimedina.estilista y @stilo.24k. Contenido fijo en `lib/brands.ts`, sin edición desde el panel.
 - Los videos son grabaciones de pantalla de Instagram, con la barra de estado recortada; van y vuelven para que el bucle no dé un salto. Están en `public/marcas/`.

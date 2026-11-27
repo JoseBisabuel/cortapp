@@ -12,6 +12,8 @@ interface PlanFormProps {
   organizationId: string;
   plan: string;
   maxBarberos: number;
+  maxServicios: number | null;
+  maxProductos: number | null;
   paymentStatus: string;
   subscriptionEndsAt: string | null;
 }
@@ -41,6 +43,14 @@ export function PlanForm(props: PlanFormProps) {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="maxBarberos">Máx. barberos</Label>
         <Input id="maxBarberos" name="maxBarberos" type="number" min={0} max={100} defaultValue={props.maxBarberos} required />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="maxServicios">Máx. servicios</Label>
+        <Input id="maxServicios" name="maxServicios" type="number" min={0} max={9999} defaultValue={props.maxServicios ?? ""} placeholder="Sin límite" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="maxProductos">Máx. productos</Label>
+        <Input id="maxProductos" name="maxProductos" type="number" min={0} max={99999} defaultValue={props.maxProductos ?? ""} placeholder="Sin límite" />
       </div>
       <div className="col-span-2 flex flex-col gap-1.5">
         <Label htmlFor="subscriptionEndsAt">Vencimiento de la suscripción</Label>

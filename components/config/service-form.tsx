@@ -19,6 +19,7 @@ interface ServiceFormProps {
     price: number;
     duration_min: number;
     photo_url: string | null;
+    photo_url_2: string | null;
     is_active: boolean;
     sort_order: number;
     barberoIds: string[];
@@ -48,7 +49,8 @@ export function ServiceForm({ organizationId, barberos, service }: ServiceFormPr
         <Field id="durationMin" label="Duración (min)" type="number" min={5} max={480} step={5} defaultValue={service?.duration_min ?? 30} required />
         <Field id="sortOrder" label="Orden" type="number" min={0} max={999} defaultValue={service?.sort_order ?? 0} help="Los menores salen primero." />
       </div>
-      <ImageUploader name="photoUrl" label="Foto (opcional)" organizationId={organizationId} folder="servicios" initialUrl={service?.photo_url ?? null} maxSize={900} aspect="4/3" />
+      <ImageUploader name="photoUrl" label="Foto 1 (opcional)" organizationId={organizationId} folder="servicios" initialUrl={service?.photo_url ?? null} maxSize={900} aspect="4/3" />
+      <ImageUploader name="photoUrl2" label="Foto 2 (opcional)" organizationId={organizationId} folder="servicios" initialUrl={service?.photo_url_2 ?? null} maxSize={900} aspect="4/3" />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium text-brand-ink">Barberos que lo prestan</legend>
